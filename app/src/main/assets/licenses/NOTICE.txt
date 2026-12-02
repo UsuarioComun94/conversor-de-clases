@@ -1,0 +1,3 @@
+Parakeet Ultra: © Moondream, CC BY 4.0; basado en NVIDIA Parakeet TDT 0.6B v3, CC BY 4.0. Conversión ONNX INT8 de PiterQ (no oficial). https://huggingface.co/PiterQ/parakeet-ultra-sherpa-onnx-int8
+
+sherpa-onnx: Copyright contributors, Apache License 2.0. https://github.com/k2-fsa/sherpa-onnx
