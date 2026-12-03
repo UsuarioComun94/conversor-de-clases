@@ -39,7 +39,7 @@ jobs:
           mkdir -p app/libs
           curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.6/sherpa-onnx-1.13.6.aar -o app/libs/sherpa-onnx-1.13.6.aar
           echo '0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698  app/libs/sherpa-onnx-1.13.6.aar' | sha256sum -c -
-      - name: Kotlin, lint y pruebas unitarias disponibles
+      - name: Kotlin, lint y pruebas unitarias
         run: java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:compileDebugKotlin :app:lintDebug :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Informe completo de Lint
         if: always()
@@ -51,3 +51,28 @@ jobs:
           else
             echo "No se genero el informe de Lint."
           fi
+      - name: Verificar resultados reales de JUnit
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          reports = sorted(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          expected = {"com.conversor.clases.ProcessingRulesTest": 12, "com.conversor.clases.ChunkerTest": 5}
+          seen = set()
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              name = suite.get("name", "")
+              count = int(suite.get("tests", "0"))
+              failures = int(suite.get("failures", "0"))
+              errors = int(suite.get("errors", "0"))
+              skipped = int(suite.get("skipped", "0"))
+              print(f"{name}: tests={count}, failures={failures}, errors={errors}, skipped={skipped}")
+              if name in expected:
+                  seen.add(name)
+                  assert count >= expected[name], f"Insufficient tests: {name}"
+              assert failures == errors == skipped == 0, f"Unsuccessful tests: {name}"
+          assert seen == set(expected), f"Missing suites: {set(expected) - seen}"
+          print("JUnit gate passed: at least 17 actual tests, no failures or skips")
+          PY
