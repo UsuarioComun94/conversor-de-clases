@@ -8,6 +8,8 @@ Aplicación Android para convertir clases a texto y audio mediante reconocimient
 
 - **[Roadmap completo hacia v1.0](docs/ROADMAP.md)** — estado por hito, tareas pendientes, criterios de aceptación y orden de ejecución.
 - [Matriz de 22 casos QA](qa/MATRIZ_QA.csv) — casos formales y entornos de prueba.
+- [Herramientas de QA local](qa/local/README.md) — recorrido M1.1 y evaluador de corpus congelado.
+- [Inventario preliminar de licencias](docs/LICENCIAS_RELEASE.md) — atribuciones y pasos previos a release.
 - [Plan y evidencias de QA remoto](qa/PLAN_QA_REMOTO.md) — infraestructura, incidentes y smoke aprobado.
 - [Compilación limpia M0](qa/M0_EVIDENCIA.md) e [inventario de dependencias](docs/DEPENDENCIAS.md).
 

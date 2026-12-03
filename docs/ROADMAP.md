@@ -1,9 +1,9 @@
 # Conversor de Clases — Roadmap hacia v1.0
-Actualización: **2026-12-03** (Argentina). Revisión documental 1.2; versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
+Actualización: **2026-12-03** (Argentina). Revisión documental 1.3 (rama de preparación QA); versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
 
 ## Estado ejecutivo
 
-**M0 cerrado como puerta de compilación. M1 en curso: motor acreditado con una muestra sintética, pipeline completo y calidad pendientes.** M2–M6 no certificados. No existe porcentaje global fiable de avance. Matriz formal: 0/22 casos completos aprobados; QA01 bloqueado por corpus y 21 pendientes. Las 17 unidades, el preflight y el smoke son evidencias parciales/independientes, no equivalen a aprobar casos de la matriz.
+**M0 cerrado como puerta de compilación. M1 en curso: motor acreditado con una muestra sintética, pipeline completo y calidad pendientes.** M2–M6 no certificados. No existe porcentaje global fiable de avance. Matriz formal: 0/22 casos completos aprobados; 22 pendientes; QA01 ya tiene corpus reconstruido y sigue sin medición en la aplicación. Las 17 unidades, el preflight y el smoke son evidencias parciales/independientes, no equivalen a aprobar casos de la matriz.
 
 | Hito | Estado al 03/12 | Próxima puerta |
 |---|---|---|
@@ -15,7 +15,7 @@ Actualización: **2026-12-03** (Argentina). Revisión documental 1.2; versión d
 | M5 — Candidato de release | Pendiente | QA22, regresión final, firma/licencias |
 | M6 — Distribución web | HTML base existente, despliegue no acreditado | QA21 |
 
-**Trabajo inmediato P0:** prueba integrada desde un MP4 de voz sintética hasta TXT y M4A, usando el servicio y las rutas reales de la aplicación; no repetir el smoke aislado. Después cerrar los casos de calidad y los formatos/errores pendientes. No iniciar P2.
+**Trabajo inmediato P0:** con el [verificador local](../qa/local/README.md) preparado, ejecutar una prueba integrada desde un MP4 de voz sintética hasta TXT y M4A, usando el servicio y las rutas reales de la aplicación; no repetir el smoke aislado. Después cerrar los casos de calidad y los formatos/errores pendientes. No iniciar P2.
 
 ## Evidencias verificadas a la fecha
 
@@ -38,9 +38,9 @@ Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado
 
 ### M1 — Pipeline y calidad (P0)
 - [x] Motor Parakeet Ultra INT8 con sherpa-onnx inicializado e inferencia breve acreditada en Android remoto.
-- [ ] **M1.1 / siguiente:** crear fixture sintético MP4 AAC, ejecutar entrada local real con URI persistente, verificar extracción, remuestreo mono 16 kHz, segmentación y transcripción a TXT; comprobar salida y log de segmentos. Ejecución separada del smoke directo; no dar por probado el flujo UI por invocar solo el motor.
+- [ ] **M1.1 / siguiente:** generador y verificador host preparados (7 pruebas del conjunto local aprobadas; no son QA Android). Ejecutar entrada local real con URI persistente, verificar extracción, remuestreo mono 16 kHz, segmentación y transcripción a TXT; comprobar salida y log de segmentos. Ejecución separada del smoke directo; no dar por probado el flujo UI por invocar solo el motor.
 - [ ] M1.2 / QA04–05: silencio/ruido, palabras en límites de segmentos, repeticiones legítimas, tokens internos/UTF-8; validar continuidad y telemetría. Revisar cortes por pausas y política de solapamiento aplicada por el servicio; no borrar palabras reales para mejorar WER.
-- [ ] M1.3 / QA01: recuperar audio FLEURS de referencia o reconstruir 20 WAV originales en orden comprobado; conservar manifiesto, hashes y referencia de 449 palabras. Medir S/D/I y WER con criterios de abajo.
+- [ ] M1.3 / QA01: corpus FLEURS reconstruido: 20/20 WAV con correspondencia de ID, texto, muestras y offsets, en el orden congelado. MP4 reconstruido H.264/AAC, mono 16 kHz, 215,58 s, SHA256 `2fefe385ea06e9e8785d0cf8793fb82373f84d2391008f9f449b4f4bd692a88c`; referencia original de 449 palabras. No es una copia binaria del antiguo MP4. Ejecutar la nueva APK y medir S/D/I y WER con el [evaluador local](../qa/local/README.md).
 - [ ] M1.4 / QA02–03: dos clases argentinas de 10–15 min con referencias humanas y consentimiento; reservar holdout, evaluar ambas independientemente. Si el audio es privado, ejecutar en dispositivo autorizado, no nube.
 - [ ] Puerta: QA01–05 aprobados, sin pérdida ni tokens visibles; ningún cambio de motor salvo evidencia P0 no resoluble en pipeline.
 
@@ -67,7 +67,7 @@ Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado
 - [ ] Puerta: QA17–20 aprobados; importación con red separada del procesamiento local.
 
 ### M5 — Release candidate (P0)
-- [ ] Revisar licencias de aplicación, sherpa-onnx y modelo convertido, avisos y permisos de redistribución. No publicar pesos/APK hasta acreditar licencia y atribución.
+- [ ] Completar [inventario preliminar de licencias](LICENCIAS_RELEASE.md): confirmadas las declaraciones de sherpa-onnx y la cadena del modelo; falta inventario de dependencias empaquetadas, avisos, licencia de la aplicación y permiso de redistribución. No publicar pesos/APK hasta acreditar licencia y atribución.
 - [ ] Preparar firma de release estable, custodia privada de claves y reproducibilidad, versión/hash y tamaño final. Probar instalación y actualización con datos existentes (QA22).
 - [ ] Cerrar P0 y P1 del alcance acordado; ejecutar una regresión final sobre la misma RC firmada, incluyendo los dos dispositivos físicos; conservar matriz, evidencias, notas y requisitos reales. Si cambia código, nueva RC y regresión según impacto.
 - [ ] Puerta: cero bloqueantes, 100% de QA acordado, firma/upgrade y licencia; publicar solo artefacto autorizado.
@@ -136,6 +136,6 @@ Sin fechas de entrega artificiales: la transición entre hitos depende de eviden
 
 ## Bloqueantes actuales
 - No hay acceso directo a D:\CU ni al ADB desde ChatGPT. La APK M0 exacta permanece local; la reconstrucción remota verificada es otro artefacto, no se requiere subir la original para avanzar.
-- Referencia TXT y manifiesto de segmentos FLEURS localizados; el MP4 original no aparece en ruta esperada. Buscar en teléfono/Windows, verificar contra manifiesto anterior, reconstruir de WAV originales si no existe. No generar una nueva muestra aleatoria.
+- No se recuperó el MP4 histórico byte a byte, pero se reconstruyó su contenido con los 20 WAV originales y se conservaron manifiesto, referencia y hashes. El corpus reconstruido está disponible como paquete privado; no incluirlo en Git. Falta ejecutar QA01 en la aplicación.
 - Faltan corpus/clases reales con referencias autorizadas, segundo teléfono ARM64 de 4 GB y mediciones físicas. Falta verificar licencias y redistribución del modelo convertido, firma estable y tamaño final APK.
 - Repositorio GitHub creado; existe base HTML estática. No se ha acreditado un servicio Render desplegado para este producto. No publicar demo como descarga estable antes de RC.

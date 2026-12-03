@@ -1,5 +1,5 @@
 ID;Prioridad;Caso;Evidencia;Aceptacion;Estado;Entorno_primario;Entorno_complementario;Condicion_de_ejecucion
-QA01;P0;FLEURS fijo;SHA fuente y APK, referencia, WER S/D/I, log;WER <=5%, D<=4 de 449;BLOQUEADO MP4;VIRTUAL_X86_64_TRADUCCION_ARM64;FISICO;Corpus fijo recuperado o reconstruido con evidencia, referencia original
+QA01;P0;FLEURS fijo;SHA fuente y APK, referencia, WER S/D/I, log;WER <=5%, D<=4 de 449;PENDIENTE (corpus fijo reconstruido);VIRTUAL_X86_64_TRADUCCION_ARM64;FISICO;Corpus reconstruido con 20 WAV, referencia original de 449 palabras, falta ejecutar la aplicación
 QA02;P0;Clase argentina tecnica 10-15 min;Referencia humana, WER, segmentos;WER <=10%, D<=3%, sin perdida de frases;PENDIENTE;VIRTUAL_X86_64_TRADUCCION_ARM64;FISICO;Clase tecnica autorizada y referencia, solo remota si permiso de transferencia
 QA03;P0;Clase argentina holdout 10-15 min;Referencia revisada independiente;WER <=10%, D<=3%, sin perdida de frases;PENDIENTE;VIRTUAL_X86_64_TRADUCCION_ARM64;FISICO;Holdout independiente autorizado, solo remoto si permiso de transferencia
 QA04;P0;Silencio, ruido, palabra en corte y repeticion real;Fixtures y segmentos;Sin frases inventadas en silencio, sin duplicacion artificial ni borrado legitimo;PENDIENTE;VIRTUAL_X86_64_TRADUCCION_ARM64;CI_UNITARIO;Fixtures controlados, unidad parcial no equivale a ASR
