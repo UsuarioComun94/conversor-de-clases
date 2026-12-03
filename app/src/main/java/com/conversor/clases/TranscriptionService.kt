@@ -183,10 +183,7 @@ class TranscriptionService : Service() {
                 val endMs = audioFrames * 1000L / 16_000L
                 Log.i(TAG, "BLOQUE_INICIO numero=$index muestras=${samples.size} comienzo_audio_ms=$startMs fin_audio_ms=$endMs motor=parakeet_ultra")
                 val part = engine!!.transcribe(samples)
-                if (part.isNotBlank()) {
-                    if (text.isNotEmpty()) text.append(' ')
-                    text.append(part)
-                }
+                ProcessingRules.appendSegment(text, part)
                 runCatching {
                     debugAudit?.appendText(org.json.JSONObject()
                         .put("block", index)
