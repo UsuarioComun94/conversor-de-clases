@@ -625,7 +625,16 @@ class MainActivity : Activity() {
                         buffer.clear()
                         val size = extractor.readSampleData(buffer, 0)
                         if (size < 0) break
-                        info.set(0, size, extractor.sampleTime, extractor.sampleFlags)
+                        val sampleFlags = extractor.sampleFlags
+                        check(sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
+                            "La pista AAC está cifrada"
+                        }
+                        check(sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME == 0) {
+                            "La pista AAC contiene muestras parciales no compatibles con la extracción directa"
+                        }
+                        val muxerFlags = if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
+                            MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                        info.set(0, size, extractor.sampleTime, muxerFlags)
                         buffer.position(0)
                         buffer.limit(size)
                         muxer.writeSampleData(track, buffer, info)
