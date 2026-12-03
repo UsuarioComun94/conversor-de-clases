@@ -1,0 +1,73 @@
+name: QA Android ARM64 - preflight
+on:
+  workflow_dispatch:
+    inputs:
+      quota_confirmed:
+        description: Confirmo minutos incluidos disponibles y sin cobros adicionales
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: qa-arm64-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: ${{ inputs.quota_confirmed == true }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Verificar capacidad sin descargar pesos ni imagen
+        shell: bash
+        run: |
+          set -uo pipefail
+          blocked=0
+          echo "Host: $(uname -m)"
+          if [[ "$(uname -m)" != aarch64 ]]; then
+            echo "::error::Host no ARM64"
+            blocked=1
+          fi
+          if [[ ! -c /dev/kvm || ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            echo "::error::KVM no accesible"
+            blocked=1
+          fi
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK: $sdk"
+          df -h .
+          free_kib=$(df -Pk . | awk 'NR==2 {print $4}')
+          if [[ ! "$free_kib" =~ ^[0-9]+$ ]] || (( free_kib < 8 * 1024 * 1024 )); then
+            echo "::error::Menos de 8 GiB libres para siguiente etapa"
+            blocked=1
+          fi
+          emulator="$sdk/emulator/emulator"
+          if [[ ! -x "$emulator" ]]; then
+            echo "::error::Emulador no preinstalado"
+            blocked=1
+          else
+            file "$emulator"
+            if ! "$emulator" -version; then blocked=1; fi
+            if ! "$emulator" -accel-check; then blocked=1; fi
+          fi
+          manager=$(command -v sdkmanager || true)
+          if [[ -z "$manager" && -d "$sdk/cmdline-tools" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -name sdkmanager -type f -print -quit)
+          fi
+          if [[ -z "$manager" ]]; then
+            echo "::error::sdkmanager ausente"
+            blocked=1
+          elif timeout 75 "$manager" --sdk_root="$sdk" --list > /tmp/sdk-list.txt 2>&1; then
+            grep -E 'system-images;android-[0-9]+;[^;| ]+;arm64-v8a' /tmp/sdk-list.txt || {
+              echo "::error::No se encontraron imagenes ARM64 en el catalogo"
+              blocked=1
+            }
+          else
+            tail -40 /tmp/sdk-list.txt
+            echo "::error::Catalogo SDK no verificable"
+            blocked=1
+          fi
+          if (( blocked )); then
+            echo "BLOCKED: resolver requisitos antes de arrancar AVD" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "PREFLIGHT_OK: arranque AVD e instalacion aun no verificados" | tee -a "$GITHUB_STEP_SUMMARY"
