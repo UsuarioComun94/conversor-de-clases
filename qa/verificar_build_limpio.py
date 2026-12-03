@@ -1,4 +1,4 @@
-"""M0: reproducir la compilación desde un clon remoto, sin modificar D:\CU.
+r"""M0: reproducir la compilación desde un clon remoto, sin modificar D:\CU.
 Python 3.10+, Windows, GitHub CLI autenticado, JDK 17 y Android SDK 36.
 No instala la APK ni publica archivos. Detenerse si una dependencia no coincide.
 """
