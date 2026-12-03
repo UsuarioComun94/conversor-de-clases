@@ -1,0 +1,63 @@
+name: QA Android - traduccion ARM64
+on:
+  workflow_dispatch:
+    inputs:
+      quota_confirmed:
+        description: Confirmo minutos incluidos disponibles y sin cobros adicionales
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: qa-arm-translation
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: ${{ inputs.quota_confirmed == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Comprobar arranque y ABI sin APK ni modelos
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test -c /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
+          sudo chmod a+rw /dev/kvm
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          manager=$(command -v sdkmanager || true)
+          if [[ -z "$manager" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
+          fi
+          test -x "$manager"
+          avdmanager="$(dirname "$manager")/avdmanager"
+          test -x "$avdmanager"
+          free_kib=$(df -Pk . | awk 'NR==2 {print $4}')
+          (( free_kib >= 8 * 1024 * 1024 ))
+          image='system-images;android-35;google_apis;x86_64'
+          "$manager" --sdk_root="$sdk" "emulator" "platform-tools" "$image"
+          "$sdk/emulator/emulator" -accel-check
+          echo no | "$avdmanager" create avd --force -n qa_arm_bridge -k "$image"
+          "$sdk/emulator/emulator" -avd qa_arm_bridge -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/qa-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'tail -60 /tmp/qa-emulator.log || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          adb="$sdk/platform-tools/adb"
+          timeout 180 "$adb" wait-for-device
+          for i in $(seq 1 60); do
+            if [[ "$(timeout 10 "$adb" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            kill -0 "$emulator_pid"
+            sleep 3
+          done
+          test "$(timeout 10 "$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1
+          api=$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')
+          abi=$("$adb" shell getprop ro.product.cpu.abilist | tr -d '\r')
+          bridge=$("$adb" shell getprop ro.dalvik.vm.native.bridge | tr -d '\r')
+          echo "API=$api ABI=$abi BRIDGE=$bridge"
+          "$adb" shell df -h /data
+          if [[ "$api" != 35 || ",$abi," != *,arm64-v8a,* || -z "$bridge" || "$bridge" == 0 ]]; then
+            echo "::error::Traduccion ARM64 no acreditada por propiedades"
+            exit 1
+          fi
+          echo "PREFLIGHT_OK: Android iniciado y ARM64 anunciado; falta probar JNI y APK real" | tee -a "$GITHUB_STEP_SUMMARY"
