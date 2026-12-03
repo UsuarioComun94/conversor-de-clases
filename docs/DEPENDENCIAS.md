@@ -6,6 +6,6 @@ No subir los modelos ni AAR al repositorio. Verificar las copias locales de D:\C
 - `encoder.int8.onnx`: 881596722 bytes, SHA256 `5f9e77e3bb2a540413815921b3bdb061e260ab33507cfe7723ada07a42e3fa82`.
 - `decoder.int8.onnx`: 47233744 bytes, SHA256 `6459be92577be074cf99e6636232331561e15f9b4939fa0e0b3a30c3339d9a39`.
 - `joiner.int8.onnx`: 25286331 bytes, SHA256 `3f043b74924f86c5826fe6d873207cc8bda4a95981ce9b8d2dad8032f701bcaf`.
-- `tokens.txt`: hash pendiente de fijar; el instalador anterior solo verificaba tamaño. Capturar hash de copia local y contrastar con revisión antes de declarar reproducibilidad.
+- `tokens.txt`: SHA256 `d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d`, copia local contrastada byte a byte con la revisión fijada y verificada dentro de la APK en M0 (2026-12-02).
 
 Fuentes de benchmark: FLEURS es-419, https://huggingface.co/datasets/google/fleurs (CC BY 4.0, verificar aviso de atribución antes de redistribuir). Grabaciones de clases reales: usar con consentimiento y no subir a GitHub/Render.
