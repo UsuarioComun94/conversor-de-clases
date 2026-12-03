@@ -27,12 +27,35 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/wrapper-validation@v5
-      - name: Preparar APK y prueba instrumental
-        run: bash qa/remote/prepare-smoke.sh
-      - name: Arrancar Android e instalar y ejecutar Parakeet
+      - name: Verificar host antes de descargar modelos
         shell: bash
         run: |
           set -euo pipefail
+          echo "Arquitectura: $(uname -m)"
+          test "$(uname -m)" = x86_64 || { echo "::error::Host no x86_64"; exit 1; }
+          ls -l /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
+          test -c /dev/kvm || { echo "::error::KVM no es dispositivo de caracteres"; exit 1; }
+          df -h . "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+      - name: Preparar APK y prueba instrumental
+        run: bash qa/remote/prepare-smoke.sh
+      - name: Liberar temporales de compilacion y preservar APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h .
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          test -s app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          git diff --exit-code HEAD -- app/src/main
+          test -z "$(git ls-files app/src/main/assets/models/parakeet_ultra app/build/intermediates app/build/tmp app/build/kotlin)" || { echo "::error::Hay archivos rastreados en rutas temporales"; exit 1; }
+          rm -rf app/build/intermediates app/build/tmp app/build/kotlin app/src/main/assets/models/parakeet_ultra
+          df -h .
+          sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+      - name: Arrancar Android e instalar y ejecutar Parakeet
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Fallo en linea $LINENO (codigo $rc): $BASH_COMMAND"; exit "$rc"' ERR
+          echo "FASE: comprobacion del host"
           test "$(uname -m)" = x86_64
           test -c /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
           sudo chmod a+rw /dev/kvm
@@ -42,11 +65,20 @@ jobs:
           if [[ -z "$manager" ]]; then
             manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
           fi
-          test -x "$manager"
+          test -x "$manager" || { echo "::error::sdkmanager ausente o no ejecutable: $manager"; exit 1; }
+          echo "SDK: $sdk; sdkmanager: $manager"
           avdmanager="$(dirname "$manager")/avdmanager"
-          test -x "$avdmanager"
-          free_kib=$(df -Pk . | awk 'NR==2 {print $4}')
-          (( free_kib >= 8 * 1024 * 1024 ))
+          test -x "$avdmanager" || { echo "::error::avdmanager ausente o no ejecutable: $avdmanager"; exit 1; }
+          df -h . "$sdk"
+          for dir in . "$sdk"; do
+            free_kib=$(df -Pk "$dir" | awk 'NR==2 {print $4}')
+            echo "Libre en $dir: $free_kib KiB"
+            if [[ ! "$free_kib" =~ ^[0-9]+$ ]] || (( free_kib < 8 * 1024 * 1024 )); then
+              echo "::error::Espacio libre insuficiente en $dir; minimo 8 GiB antes del AVD"
+              exit 1
+            fi
+          done
+          echo "FASE: instalacion de imagen Android"
           image='system-images;android-35;google_apis;x86_64'
           "$manager" --sdk_root="$sdk" "emulator" "platform-tools" "$image"
           "$sdk/emulator/emulator" -accel-check
@@ -64,7 +96,7 @@ jobs:
           "$sdk/emulator/emulator" -list-avds | grep -Fx qa_arm_bridge
           "$sdk/emulator/emulator" -avd qa_arm_bridge -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/qa-emulator.log 2>&1 &
           emulator_pid=$!
-          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          trap 'rc=$?; if (( rc != 0 )); then grep -Ei "ERROR|FATAL|PANIC|out of memory|no space" /tmp/qa-emulator.log | tail -40 || true; fi; kill "$emulator_pid" 2>/dev/null || true' EXIT
           adb="$sdk/platform-tools/adb"
           "$adb" start-server
           for i in $(seq 1 90); do
@@ -91,6 +123,7 @@ jobs:
           echo "ANDROID_READY: API and ARM64 bridge verified"
           apk=app/build/outputs/apk/debug/app-debug.apk
           test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          echo "FASE: instalacion APKs"
           "$adb" install "$apk"
           "$adb" install -t "$test_apk"
           pkg=com.conversor.clases.parakeet.qa
@@ -101,7 +134,7 @@ jobs:
           "$adb" shell svc wifi disable
           "$adb" shell svc data disable
           set +e
-          timeout 480 "$adb" shell am instrument -w -r "$component" | tee "$RUNNER_TEMP/qa-inference.log"
+          timeout 480 "$adb" shell am instrument -w -r "$component" | tr -d '\r' | tee "$RUNNER_TEMP/qa-inference.log"
           instrument_rc=${PIPESTATUS[0]}
           set -e
           "$adb" logcat -d -s AndroidRuntime ActivityManager libc | tail -100 || true
