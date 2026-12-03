@@ -36,6 +36,8 @@ jobs:
           ls -l /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
           test -c /dev/kvm || { echo "::error::KVM no es dispositivo de caracteres"; exit 1; }
           df -h . "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+      - name: Reservar espacio antes de compilar
+        run: bash qa/remote/reserve-space.sh prebuild
       - name: Preparar APK y prueba instrumental
         run: bash qa/remote/prepare-smoke.sh
       - name: Liberar temporales de compilacion y preservar APKs
@@ -94,6 +96,10 @@ jobs:
           test -s "$ANDROID_AVD_HOME/qa_arm_bridge.ini" || { echo "::error::AVD ini no generado"; exit 1; }
           test -s "$ANDROID_AVD_HOME/qa_arm_bridge.avd/config.ini" || { echo "::error::AVD config no generado"; exit 1; }
           "$sdk/emulator/emulator" -list-avds | grep -Fx qa_arm_bridge
+          bash qa/remote/reserve-space.sh prelaunch
+          df -h "$ANDROID_AVD_HOME"
+          avd_free=$(df -Pk "$ANDROID_AVD_HOME" | awk 'NR==2 {print $4}')
+          (( avd_free >= 10 * 1024 * 1024 )) || { echo "::error::BLOCKED_STORAGE: AVD requiere al menos 10 GiB libres antes de iniciar"; exit 1; }
           "$sdk/emulator/emulator" -avd qa_arm_bridge -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/qa-emulator.log 2>&1 &
           emulator_pid=$!
           trap 'rc=$?; if (( rc != 0 )); then grep -Ei "ERROR|FATAL|PANIC|out of memory|no space" /tmp/qa-emulator.log | tail -40 || true; fi; kill "$emulator_pid" 2>/dev/null || true' EXIT
