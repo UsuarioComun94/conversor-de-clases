@@ -524,13 +524,14 @@ class MainActivity : Activity() {
     }
 
     private fun refreshFromService() {
-        if (::partialButton.isInitialized) {
-            partialButton.isEnabled = transcriptFile.isFile && transcriptFile.length() > 0L
-        }
         val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
         val state = prefs.getString(TranscriptionService.KEY_STATE, "idle") ?: "idle"
-        if (extracting || state == "idle") return
         val done = prefs.getInt(TranscriptionService.KEY_DONE, 0)
+        if (::partialButton.isInitialized) {
+            partialButton.isEnabled = !extracting && state != "preparing" && state != "idle" &&
+                done > 0 && transcriptFile.isFile && transcriptFile.length() > 0L
+        }
+        if (extracting || state == "idle") return
         val total = prefs.getInt(TranscriptionService.KEY_TOTAL, 0)
         val audioMs = prefs.getLong(TranscriptionService.KEY_AUDIO_MS, 0L)
         val durationMs = prefs.getLong(TranscriptionService.KEY_DURATION_MS, 0L)

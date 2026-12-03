@@ -1,5 +1,5 @@
 # Conversor de Clases — Roadmap hacia v1.0
-Actualización: **2026-12-03** (Argentina). Revisión documental 1.3 (rama de preparación QA); versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
+Actualización: **2026-12-03** (Argentina). Revisión documental 1.4 (candidata QA15); versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
 
 ## Estado ejecutivo
 
@@ -55,7 +55,7 @@ Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado
 - [ ] QA11: clase 60–90 min y archivo >1 GiB, almacenamiento y tiempos medidos; sin ANR/OOM/pérdida de contenido.
 - [ ] QA12–13: pantalla bloqueada, notificación, retorno a UI, cancelación segura de ASR/extracción y recuperación del TXT parcial. Servicio, estados y guardado parcial ya existen; validar comportamiento real.
 - [ ] QA14: implementar cola persistente, ID de trabajo, referencia a origen, checkpoint por segmento y recuperación tras muerte de proceso/reinicio. Evitar repetir/borrar bloques y conservar cada resultado; resolver permisos URI persistentes. El estado y TXT parcial actuales no equivalen a reanudación durable.
-- [ ] QA15: medir espacio real de instalación y copia de pesos, prever espacio de salida, fallar sin pérdida ante disco lleno; validar onTimeout de servicio y recuperación. No eliminar resultados del usuario.
+- [ ] QA15: medir espacio real de instalación y copia de pesos, prever espacio de salida, fallar sin pérdida ante disco lleno; validar onTimeout de servicio y recuperación. No eliminar resultados del usuario. **Parcial:** [candidata de preflight del modelo](../qa/QA15_ESPACIO_MODELO.md), compilación Kotlin y 7 pruebas en host; falta validar en Android espacio real, caché previo, modo Ambos, timeout y recuperación.
 - [ ] QA16: certificación offline, Edge 40 y segundo ARM64 físico 4 GB; medir RTF total, PSS muestreada y estabilidad con criterios originales. Android traducido no sustituye hardware.
 - [ ] Puerta: QA11–16 aprobados en entornos apropiados, cola/checkpoints probados y requisitos mínimos sustentados.
 

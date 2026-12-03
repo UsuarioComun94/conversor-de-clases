@@ -16,6 +16,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.CancellationException
 import kotlin.math.roundToInt
 
@@ -154,16 +156,16 @@ class TranscriptionService : Service() {
             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ConversorClases:Parakeet")
             wakeLock?.acquire(6L * 60L * 60L * 1000L)
 
-            if (out.exists()) {
-                val previous = File(filesDir, "transcription_previous.txt")
-                if (previous.exists()) previous.delete()
-                if (!out.renameTo(previous)) out.delete()
-            }
             if (cancelled) throw CancellationException("Cancelado")
             updateMessage("Preparando y cargando Parakeet Ultra…")
             Log.i(TAG, "TRANSCRIPCION_INICIO_SEGUNDO_PLANO motor=parakeet_ultra")
             engine = ParakeetOffline(this)
             if (cancelled) throw CancellationException("Cancelado")
+            // Do not archive the previous result if model loading or its disk preflight failed.
+            if (out.isFile) {
+                val previous = File(filesDir, "transcription_previous.txt")
+                Files.move(out.toPath(), previous.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            }
             updateMessage("Decodificando audio…")
 
             StreamingPcmDecoder.forEachChunk(
@@ -193,11 +195,11 @@ class TranscriptionService : Service() {
                         .put("text", part)
                         .toString() + "\n")
                 }
+                savePartial(out, text.toString())
                 done = index
                 confirmedAudioMs = endMs
                 lastBlockMs = (SystemClock.elapsedRealtime() - blockStart).coerceAtLeast(1_000L)
                 blockStart = 0L
-                savePartial(out, text.toString())
                 publish("running", "Bloque $index completado", done, total)
                 Log.i(TAG, "BLOQUE_FIN numero=$index ms=$lastBlockMs audio_segundos=${endMs / 1000L} caracteres=${part.length}")
             }
@@ -206,10 +208,11 @@ class TranscriptionService : Service() {
             publish("completed", "Transcripción completa. Lista para guardar.", done, total)
             Log.i(TAG, "TRANSCRIPCION_FIN bloques=$done")
         } catch (e: CancellationException) {
-            publish("cancelled", "Cancelado tras $done bloques. TXT parcial disponible.", done, total)
+            val recovery = if (done > 0 && out.length() > 0L) "TXT parcial disponible." else "No se generó un TXT nuevo."
+            publish("cancelled", "Cancelado tras $done bloques. $recovery", done, total)
             Log.w(TAG, "TRANSCRIPCION_CANCELADA bloques=$done")
         } catch (e: Throwable) {
-            publish("error", "Error: ${e.message}. TXT parcial: $done bloques.", done, total)
+            publish("error", "Error: ${e.message}. Bloques guardados de este trabajo: $done.", done, total)
             Log.e(TAG, "TRANSCRIPCION_ERROR", e)
         } finally {
             runCatching { engine?.close() }
