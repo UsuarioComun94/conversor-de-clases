@@ -8,18 +8,18 @@ permissions:
   contents: read
 concurrency:
   group: android-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/wrapper-validation@v5
       - name: Android SDK
         shell: bash
         run: |
@@ -41,3 +41,13 @@ jobs:
           echo '0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698  app/libs/sherpa-onnx-1.13.6.aar' | sha256sum -c -
       - name: Kotlin, lint y pruebas unitarias disponibles
         run: java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:compileDebugKotlin :app:lintDebug :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: Informe completo de Lint
+        if: always()
+        shell: bash
+        run: |
+          report=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if [[ -f "$report" ]]; then
+            cat "$report"
+          else
+            echo "No se genero el informe de Lint."
+          fi
