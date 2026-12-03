@@ -20,8 +20,12 @@ Complementa ROADMAP.md y MATRIZ_QA.csv; conserva los 22 casos y sus umbrales. No
 - https://developer.android.com/studio/run/emulator-acceleration
 - https://firebase.google.com/docs/test-lab/usage-quotas-pricing
 
-Estado: matriz reorganizada; ejecución remota no acreditada.
+Estado: matriz reorganizada; entorno Android x86 con traducción ARM64 acreditado para arranque, inferencia pendiente.
 
 ## Incidencia de infraestructura: ARM64 nativo
 - Run 47019566204 (https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47019566204): BLOCKED, host aarch64 y 34 GB libres, KVM no accesible, emulador y sdkmanager ausentes. No repetir sin cambio de entorno.
 - Alternativa: workflow manual qa-arm-translation.yml, Ubuntu x86_64, API 35 google_apis x86_64, timeout 15 min, confirmación de cuota. Verifica arranque y propiedades ABI/native bridge sin APK ni pesos. Referencia comunitaria: https://github.com/ReactiveCircus/android-emulator-runner/issues/458. Un resultado positivo no garantiza JNI sherpa ni rendimiento; siguiente puerta es ejecución real. Si falla, evaluar Test Lab antes de transferir APK. No cambiar ABI del producto ni umbrales.
+
+## Preflight de traducción aprobado
+- Run 47095124777, commit f4bba3b49a8ff852b327ace3037b01dd54a262a5: SUCCESS; KVM, API 35, ABI x86_64,arm64-v8a, libndk_translation.so, 3072 MB RAM configurada, 5.0 GB libres en /data, arranque 53.821 s. Evidencia: https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47095124777.
+- Siguiente puerta: workflow qa-parakeet-smoke.yml manual, cuota confirmada, timeout 30 min. Reutiliza la configuración validada con 4096 MB RAM para prueba de traducción; no certifica dispositivo físico de 4 GB. Descarga dependencias fijadas de origen, verifica SHA256 y assets empaquetados, construye APK QA separada y APK instrumental; no publica binarios. Verifica instalación, carga JNI, modelo e inferencia directa en muestra sintética no privada. Frase fija: Esta es una prueba de transcripción de audio. Aceptación smoke: al menos 2 de 3 palabras objetivo (prueba/transcripción/audio) y código de instrumentación exitoso. Registra hash de muestra y APK, tiempos y salida. No es WER ni validación del pipeline UI/servicio. La APK reconstruida no es el binario M0 exacto; conservar M0 local sin cambios. La modificación del runner de instrumentación se aplica únicamente a la copia efímera de CI. No ejecutar sin cuota confirmada; no usar clases reales ni publicar pesos. No repetir preflight aislado. No se ha ejecutado este workflow nuevo.
