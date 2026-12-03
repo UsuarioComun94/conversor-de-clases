@@ -16,8 +16,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.concurrent.CancellationException
 import kotlin.math.roundToInt
 
@@ -40,6 +38,7 @@ class TranscriptionService : Service() {
         const val OUTPUT_FILE = "transcription_partial.txt"
         const val KEY_STATE = "state"
         const val KEY_DONE = "done"
+        const val KEY_CURRENT_TXT = "current_txt_ready"
         const val KEY_TOTAL = "total"
         const val KEY_BLOCK_START = "block_start"
         const val KEY_LAST_BLOCK_MS = "last_block_ms"
@@ -124,6 +123,7 @@ class TranscriptionService : Service() {
                     .putString(KEY_TITLE, title)
                     .putString(KEY_MESSAGE, "Preparando modelo Parakeet Ultra…")
                     .putInt(KEY_DONE, 0)
+                    .putBoolean(KEY_CURRENT_TXT, false)
                     .putInt(KEY_TOTAL, 0)
                     .putLong(KEY_AUDIO_MS, 0L)
                     .putLong(KEY_DURATION_MS, 0L)
@@ -160,6 +160,8 @@ class TranscriptionService : Service() {
         var engine: ParakeetOffline? = null
         val text = StringBuilder()
         val out = File(filesDir, OUTPUT_FILE)
+        val storage = OutputStorage()
+        var textPublished = false
         try {
             val debugAudit = if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
                 File(filesDir, "qa_segmentos.jsonl").also { it.writeText("") }
@@ -194,11 +196,16 @@ class TranscriptionService : Service() {
             }
             checkpoint?.blocks?.forEach { ProcessingRules.appendSegment(text, it.text) }
             if (saved != null && saved.blocks.isNotEmpty()) {
-                savePartial(out, text.toString())
+                if (text.isNotEmpty()) {
+                    storage.writeText(out, text.toString())
+                    textPublished = prefs.edit().putBoolean(KEY_CURRENT_TXT, true).commit()
+                    check(textPublished) { "No se pudo confirmar el TXT actual." }
+                }
                 done = saved.blocks.size
                 confirmedAudioMs = saved.blocks.last().endFrame * 1000L / 16_000L
             }
             if (saved?.complete == true) {
+                check(textPublished) { "La copia guardada no contiene texto recuperable." }
                 total = done
                 publish("completed", "Transcripción recuperada. Lista para guardar.", done, total)
                 return
@@ -207,13 +214,9 @@ class TranscriptionService : Service() {
             Log.i(TAG, "TRANSCRIPCION_INICIO_SEGUNDO_PLANO motor=parakeet_ultra")
             engine = ParakeetOffline(this)
             if (cancelled) throw CancellationException("Cancelado")
-            // Do not archive the previous result if model loading or its disk preflight failed.
-            if (saved == null && out.isFile) {
-                val previous = File(filesDir, "transcription_previous.txt")
-                Files.move(out.toPath(), previous.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            }
             updateMessage("Decodificando audio…")
 
+            var previousArchived = saved != null
             var decodedThrough = 0
             StreamingPcmDecoder.forEachChunk(
                 context = this,
@@ -234,6 +237,7 @@ class TranscriptionService : Service() {
                 val endMs = audioFrames * 1000L / 16_000L
                 Log.i(TAG, "BLOQUE_INICIO numero=$index muestras=${samples.size} comienzo_audio_ms=$startMs fin_audio_ms=$endMs motor=parakeet_ultra")
                 val part = engine!!.transcribe(samples)
+                if (cancelled) throw CancellationException("Cancelado")
                 checkpoint?.let { journal.append(it.job.id, TranscriptionJournal.Block(index, audioFrames, part)) }
                 ProcessingRules.appendSegment(text, part)
                 runCatching {
@@ -245,7 +249,16 @@ class TranscriptionService : Service() {
                         .put("text", part)
                         .toString() + "\n")
                 }
-                savePartial(out, text.toString())
+                // Keep the previous output at its path until the staged new text is complete.
+                val previous = if (!previousArchived) File(filesDir, "transcription_previous.txt") else null
+                if (text.isNotEmpty()) {
+                    storage.writeText(out, text.toString(), previous)
+                    previousArchived = true
+                    if (!textPublished) {
+                        textPublished = prefs.edit().putBoolean(KEY_CURRENT_TXT, true).commit()
+                        check(textPublished) { "No se pudo confirmar el TXT actual." }
+                    }
+                }
                 done = index
                 confirmedAudioMs = endMs
                 lastBlockMs = (SystemClock.elapsedRealtime() - blockStart).coerceAtLeast(1_000L)
@@ -260,10 +273,12 @@ class TranscriptionService : Service() {
             publish("completed", "Transcripción completa. Lista para guardar.", done, total)
             Log.i(TAG, "TRANSCRIPCION_FIN bloques=$done")
         } catch (e: CancellationException) {
-            val recovery = if (done > 0 && out.length() > 0L) "TXT parcial disponible." else "No se generó un TXT nuevo."
+            if (!textPublished) done = 0
+            val recovery = if (textPublished) "TXT parcial disponible." else "No se generó un TXT nuevo."
             publish("cancelled", "Cancelado tras $done bloques. $recovery", done, total)
             Log.w(TAG, "TRANSCRIPCION_CANCELADA bloques=$done")
         } catch (e: Throwable) {
+            if (!textPublished) done = 0
             publish("error", "Error: ${e.message}. Bloques guardados de este trabajo: $done.", done, total)
             Log.e(TAG, "TRANSCRIPCION_ERROR", e)
         } finally {
@@ -298,19 +313,6 @@ class TranscriptionService : Service() {
                 append(digits[n shr 4])
                 append(digits[n and 15])
             }
-        }
-    }
-
-    private fun savePartial(file: File, content: String) {
-        val temp = File.createTempFile("transcription-", ".tmp", filesDir)
-        try {
-            java.io.FileOutputStream(temp).use { stream ->
-                stream.write(content.toByteArray(Charsets.UTF_8))
-                stream.fd.sync()
-            }
-            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } finally {
-            temp.delete()
         }
     }
 
