@@ -419,6 +419,13 @@ class MainActivity : Activity() {
     }
 
     private fun shareResult(kind: String) {
+        val mode = getSharedPreferences("ui_processing", MODE_PRIVATE)
+            .getString("output", Output.BOTH.name)
+        if ((kind == "txt" && mode == Output.AUDIO.name) ||
+            (kind != "txt" && mode == Output.TEXT.name)) {
+            Toast.makeText(this, "El archivo no pertenece a este proceso", Toast.LENGTH_LONG).show()
+            return
+        }
         val file = if (kind == "txt") transcriptFile else audioFile
         if (!file.isFile || file.length() == 0L) {
             Toast.makeText(this, "Archivo no disponible", Toast.LENGTH_LONG).show()
@@ -574,7 +581,7 @@ class MainActivity : Activity() {
         audioResult.text = if (audioReady && wantsAudio) "✓ Archivo M4A listo (${audioFile.length() / 1024} KB)" else
             "Audio M4A no disponible${audioError?.let { ": $it" } ?: ""}."
         exportAudioButton.isEnabled = audioReady && wantsAudio
-        resultHeading.text = if (textReady || audioReady) "¡Proceso completado!" else "Sin archivos generados"
+        resultHeading.text = if ((textReady && wantsText) || (audioReady && wantsAudio)) "¡Proceso completado!" else "Sin archivos generados"
         show("result")
     }
 
@@ -600,44 +607,51 @@ class MainActivity : Activity() {
     } ?: "video.mp4"
 
     private fun extractM4a(input: Uri, target: File) {
-        val temp = File.createTempFile("conversor_audio_", ".m4a", cacheDir)
+        val temp = File.createTempFile("conversor_audio_", ".m4a", filesDir)
         try {
             val extractor = MediaExtractor()
             try {
                 extractor.setDataSource(this, input, null)
                 val index = (0 until extractor.trackCount).firstOrNull {
                     extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == "audio/mp4a-latm"
-                } ?: error("El archivo no tiene una pista AAC compatible con M4A")
-                val format = extractor.getTrackFormat(index)
-                val muxer = MediaMuxer(temp.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-                var started = false
-                try {
-                    val track = muxer.addTrack(format)
-                    extractor.selectTrack(index)
-                    muxer.start()
-                    started = true
-                    val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
-                    val info = MediaCodec.BufferInfo()
-                    var samples = 0
-                    while (true) {
-                        if (cancelExtraction) throw CancellationException("Extracción cancelada")
-                        buffer.clear()
-                        val size = extractor.readSampleData(buffer, 0)
-                        if (size < 0) break
-                        val muxerFlags = ProcessingRules.muxerFlags(extractor.sampleFlags)
-                        info.set(0, size, extractor.sampleTime, muxerFlags)
-                        buffer.position(0)
-                        buffer.limit(size)
-                        muxer.writeSampleData(track, buffer, info)
-                        samples++
-                        if (!extractor.advance()) break
+                }
+                if (index == null) {
+                    AacFallback.encode(this, input, temp) { cancelExtraction }
+                } else {
+                    val format = extractor.getTrackFormat(index)
+                    val muxer = MediaMuxer(temp.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                    var started = false
+                    try {
+                        val track = muxer.addTrack(format)
+                        extractor.selectTrack(index)
+                        muxer.start()
+                        started = true
+                        val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
+                        val info = MediaCodec.BufferInfo()
+                        var samples = 0
+                        while (true) {
+                            if (cancelExtraction) throw CancellationException("Extracción cancelada")
+                            buffer.clear()
+                            val size = extractor.readSampleData(buffer, 0)
+                            if (size < 0) break
+                            val muxerFlags = ProcessingRules.muxerFlags(extractor.sampleFlags)
+                            info.set(0, size, extractor.sampleTime, muxerFlags)
+                            buffer.position(0)
+                            buffer.limit(size)
+                            muxer.writeSampleData(track, buffer, info)
+                            samples++
+                            if (!extractor.advance()) break
+                        }
+                        check(samples > 0) { "No se encontraron muestras AAC" }
+                    } finally {
+                        try { if (started) muxer.stop() } finally { muxer.release() }
                     }
-                    check(samples > 0) { "No se encontraron muestras AAC" }
-                } finally {
-                    try { if (started) muxer.stop() } finally { muxer.release() }
                 }
             } finally { extractor.release() }
-            temp.copyTo(target, overwrite = true)
+            if (cancelExtraction) throw CancellationException("Extracción cancelada")
+            java.nio.file.Files.move(temp.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         } finally { temp.delete() }
     }
 }
