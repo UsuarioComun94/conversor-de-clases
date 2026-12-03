@@ -171,7 +171,7 @@ object StreamingPcmDecoder {
         }
     }
 
-    private class Chunker(
+    internal class Chunker(
         private val sourceRate: Int,
         private val blockFrames: Int,
         private val overlapSeconds: Int,
