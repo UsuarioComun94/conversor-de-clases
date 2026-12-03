@@ -52,6 +52,8 @@ class MainActivity : Activity() {
     private var extracting = false
     @Volatile private var cancelExtraction = false
     private var showHomeAfterCompletion = false
+    private lateinit var resumeJobButton: Button
+    private var pendingServiceStart = false
     private var audioError: String? = null
     private var currentScreen = ""
 
@@ -263,6 +265,11 @@ class MainActivity : Activity() {
             setOnClickListener { videoUri?.let(::startProcessing) }
         }
         home.addView(processButton, LinearLayout.LayoutParams(-1, dp(56)))
+        resumeJobButton = button("Reanudar última transcripción").apply {
+            visibility = View.GONE
+            setOnClickListener { resumeLastTranscription() }
+        }
+        home.addView(resumeJobButton)
         addSpace(home, 10)
         home.addView(text("Procesamiento dentro del celular. No se sube tu clase a ningún servidor.", 12f, MUTED))
 
@@ -419,6 +426,11 @@ class MainActivity : Activity() {
     }
 
     private fun shareResult(kind: String) {
+        val mode = getSharedPreferences("ui_processing", MODE_PRIVATE).getString("output", Output.BOTH.name)
+        if ((kind == "txt" && mode == Output.AUDIO.name) || (kind != "txt" && mode == Output.TEXT.name)) {
+            Toast.makeText(this, "El archivo no pertenece a este proceso", Toast.LENGTH_LONG).show()
+            return
+        }
         val file = if (kind == "txt") transcriptFile else audioFile
         if (!file.isFile || file.length() == 0L) {
             Toast.makeText(this, "Archivo no disponible", Toast.LENGTH_LONG).show()
@@ -454,8 +466,39 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun isTranscribing(): Boolean = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
-        .getString(TranscriptionService.KEY_STATE, "idle") in listOf("running", "preparing")
+    private fun isTranscribing(): Boolean = TranscriptionService.activeInProcess || pendingServiceStart
+
+    private fun resumeLastTranscription() {
+        if (extracting || isTranscribing()) return
+        val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
+        val previousTitle = prefs.getString(TranscriptionService.KEY_JOB_TITLE, "Clase") ?: "Clase"
+        videoName = previousTitle
+        showHomeAfterCompletion = false
+        show("progress")
+        status.text = "Verificando la transcripción guardada…"
+        // M4A is not part of the checkpoint. Never present an earlier audio as this job's result.
+        getSharedPreferences("ui_processing", MODE_PRIVATE).edit()
+            .putString("output", Output.TEXT.name).putString("title", previousTitle).apply()
+        launchTranscription(Intent(this, TranscriptionService::class.java).apply {
+            action = TranscriptionService.ACTION_RESUME
+            putExtra(TranscriptionService.EXTRA_TITLE, previousTitle)
+        })
+    }
+
+    private fun launchTranscription(intent: Intent) {
+        pendingServiceStart = true
+        try {
+            startForegroundService(intent)
+            handler.postDelayed({ pendingServiceStart = false }, 2000L)
+        } catch (e: Exception) {
+            pendingServiceStart = false
+            getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE).edit()
+                .putString(TranscriptionService.KEY_STATE, "error")
+                .putString(TranscriptionService.KEY_MESSAGE, "No se pudo iniciar: " + e.message)
+                .apply()
+            status.text = "No se pudo iniciar: " + e.message
+        }
+    }
 
     private fun startProcessing(uri: Uri) {
         if (extracting || isTranscribing()) {
@@ -510,12 +553,13 @@ class MainActivity : Activity() {
                 .putString(TranscriptionService.KEY_MESSAGE, "Iniciando Parakeet Ultra…")
                 .putLong(TranscriptionService.KEY_HEARTBEAT, System.currentTimeMillis())
                 .apply()
-            startForegroundService(Intent(this, TranscriptionService::class.java).apply {
+            launchTranscription(Intent(this, TranscriptionService::class.java).apply {
                 action = TranscriptionService.ACTION_START
                 putExtra(TranscriptionService.EXTRA_URI, uri.toString())
                 putExtra(TranscriptionService.EXTRA_TITLE, videoName)
                 putExtra(TranscriptionService.EXTRA_VOCABULARY, "")
                 putExtra(TranscriptionService.EXTRA_FAST_MODE, false)
+                putExtra(TranscriptionService.EXTRA_MODE, output.name)
             })
             status.text = "Transcribiendo en segundo plano…"
         } catch (e: Exception) {
@@ -527,6 +571,10 @@ class MainActivity : Activity() {
         val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
         val state = prefs.getString(TranscriptionService.KEY_STATE, "idle") ?: "idle"
         val done = prefs.getInt(TranscriptionService.KEY_DONE, 0)
+        if (::resumeJobButton.isInitialized) {
+            resumeJobButton.visibility = if (!extracting && !isTranscribing() && state != "completed" &&
+                prefs.contains(TranscriptionService.KEY_JOB)) View.VISIBLE else View.GONE
+        }
         if (::partialButton.isInitialized) {
             partialButton.isEnabled = !extracting && state != "preparing" && state != "idle" &&
                 done > 0 && transcriptFile.isFile && transcriptFile.length() > 0L
@@ -538,10 +586,10 @@ class MainActivity : Activity() {
         val started = prefs.getLong(TranscriptionService.KEY_STARTED, SystemClock.elapsedRealtime())
         val heartbeat = prefs.getLong(TranscriptionService.KEY_HEARTBEAT, 0L)
         val active = state == "running" || state == "preparing"
-        val interrupted = active && System.currentTimeMillis() - heartbeat > 40_000L
+        val interrupted = active && (!isTranscribing() || System.currentTimeMillis() - heartbeat > 40_000L)
         val elapsed = ((SystemClock.elapsedRealtime() - started).coerceAtLeast(0L) / 1000L)
 
-        if (active && !showHomeAfterCompletion) show("progress")
+        if (active && isTranscribing() && !showHomeAfterCompletion) show("progress")
         if (state == "completed" && !showHomeAfterCompletion) {
             if (currentScreen != "result") showResults()
             return
@@ -575,7 +623,7 @@ class MainActivity : Activity() {
         audioResult.text = if (audioReady && wantsAudio) "✓ Archivo M4A listo (${audioFile.length() / 1024} KB)" else
             "Audio M4A no disponible${audioError?.let { ": $it" } ?: ""}."
         exportAudioButton.isEnabled = audioReady && wantsAudio
-        resultHeading.text = if (textReady || audioReady) "¡Proceso completado!" else "Sin archivos generados"
+        resultHeading.text = if ((textReady && wantsText) || (audioReady && wantsAudio)) "¡Proceso completado!" else "Sin archivos generados"
         show("result")
     }
 
