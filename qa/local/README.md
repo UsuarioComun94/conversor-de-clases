@@ -21,6 +21,8 @@ adb devices -l
 python qa/local/media_gate.py android ./fixtures-m11/Conversor_QA_M11.mp4 ./evidencia-m11 --serial EMULADOR
 ```
 
+Salida de referencia generada localmente con eSpeak NG 1.52.0 y FFmpeg: MP4 `d8115fab53d3e2c4c64a9b46b564cf477808f634431e6bdefe3eda8f195d20c7`, AAC 44.100 Hz estéreo, 3,526009 s. Los hashes pueden cambiar con versiones o metadatos; registrar siempre el hash del archivo usado. No se subieron binarios al repo.
+
 3. El script abre el selector local real, comprueba un permiso de lectura persistente y usa el modo Ambos. Verifica TXT UTF-8 y la frase normalizada; M4A AAC decodificable por ffmpeg, sin video, con duración esperada; y bloques reales del servicio contiguos hasta el final. El resultado `m11-pass.json` identifica APK, entrada, salidas y dispositivo. No actúa sobre tu cuenta ni sobre Drive. Conservá la salida del proceso si no consigue iniciar DocumentsUI. El recorrido no reemplaza la certificación separada de exportación/compartir por SAF (QA09).
 
 Si el emulador es compatible pero el árbol de DocumentsUI del perfil no responde a las etiquetas inglés/español, elegí el MP4 por el selector real y ejecutá el modo verificación con los tres resultados de esa corrida. En ese modo `verify` no acredita interfaz, lectura persistente, APK ni evidencia de log por sí solo, por lo que no emite `M11_PIPELINE_PASS`.
