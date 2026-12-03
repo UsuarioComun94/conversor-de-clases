@@ -1,5 +1,93 @@
-# Conversor de Clases — Roadmap de cierre v1.0
-Fecha: 2026-12-02. Alcance propuesto; criterios congelados antes de medir.
+# Conversor de Clases — Roadmap hacia v1.0
+Actualización: **2026-12-03** (Argentina). Revisión documental 1.2; versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
+
+## Estado ejecutivo
+
+**M0 cerrado como puerta de compilación. M1 en curso: motor acreditado con una muestra sintética, pipeline completo y calidad pendientes.** M2–M6 no certificados. No existe porcentaje global fiable de avance. Matriz formal: 0/22 casos completos aprobados; QA01 bloqueado por corpus y 21 pendientes. Las 17 unidades, el preflight y el smoke son evidencias parciales/independientes, no equivalen a aprobar casos de la matriz.
+
+| Hito | Estado al 03/12 | Próxima puerta |
+|---|---|---|
+| M0 — Base reproducible | Aprobado | Preservar baseline y hashes |
+| M1 — Motor y calidad | Parcialmente verificado | Pipeline multimedia real; QA01–05 |
+| M2 — Salidas | Implementación parcial, sin certificar | QA06–10 y conversión no AAC |
+| M3 — Durabilidad | Implementación parcial, sin certificar | QA11–16, cola/checkpoints y hardware |
+| M4 — Importación Drive/local | Pendiente | QA17–20 |
+| M5 — Candidato de release | Pendiente | QA22, regresión final, firma/licencias |
+| M6 — Distribución web | HTML base existente, despliegue no acreditado | QA21 |
+
+**Trabajo inmediato P0:** prueba integrada desde un MP4 de voz sintética hasta TXT y M4A, usando el servicio y las rutas reales de la aplicación; no repetir el smoke aislado. Después cerrar los casos de calidad y los formatos/errores pendientes. No iniciar P2.
+
+## Evidencias verificadas a la fecha
+
+| Evidencia | Resultado | Límite |
+|---|---|---|
+| [CI 47002469028](https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47002469028) | Kotlin, 17/17 JUnit, Lint 0 errores y 22 advertencias | Sin pesos ni ejecución ASR |
+| [M0 local](../qa/M0_EVIDENCIA.md) | Clon limpio, APK 986860114 bytes y hash verificado, assets contrastados | Evidencia de Windows reportada; no certifica runtime |
+| [Preflight 47095124777](https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47095124777) | Android 15, API 35, x86_64 con ARM64 anunciado y libndk_translation.so | Traducción, no hardware ARM nativo |
+| [Smoke 47104877250](https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47104877250) | ASR_SMOKE_PASS; APK e instrumentación instaladas, 3/3 palabras objetivo | Una frase, invocación directa del motor |
+
+Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado idéntico, WER 0% solo para esa muestra. Audio 3.52675 s, carga 19.469 s, inferencia 15.152 s, RTF de inferencia 4.296 (no RTF total). No extrapolar a corpus ni a Motorola. El problema de espacio del runner quedó resuelto en este run (22 GiB antes de build y ~15.4 GiB antes de arranque). APK QA reconstruida SHA256 `e5155db24bf617594dd5a31f4398f37d5f44b458c1d41aba4576772e7da49134`; distinta de M0. Más detalles y hashes en [plan QA remoto](../qa/PLAN_QA_REMOTO.md).
+
+## Backlog de ejecución y aceptación
+
+### M0 — Base reproducible (cerrado)
+- [x] Fuentes, versiones y dependencias fijadas; clon limpio y APK completa verificados.
+- [x] CI de compilación, Lint y unidades; inventario de hashes incluido tokens.
+- [x] Entorno remoto x86_64 con traducción ARM64 y smoke funcional del motor. ARM64 nativo en runner descartado por falta de KVM; no repetir su diagnóstico.
+- [ ] Mantener integridad de baseline, revisar advertencias de Lint por impacto real antes de RC (no actualizar toolchain sin causa).
+
+### M1 — Pipeline y calidad (P0)
+- [x] Motor Parakeet Ultra INT8 con sherpa-onnx inicializado e inferencia breve acreditada en Android remoto.
+- [ ] **M1.1 / siguiente:** crear fixture sintético MP4 AAC, ejecutar entrada local real con URI persistente, verificar extracción, remuestreo mono 16 kHz, segmentación y transcripción a TXT; comprobar salida y log de segmentos. Ejecución separada del smoke directo; no dar por probado el flujo UI por invocar solo el motor.
+- [ ] M1.2 / QA04–05: silencio/ruido, palabras en límites de segmentos, repeticiones legítimas, tokens internos/UTF-8; validar continuidad y telemetría. Revisar cortes por pausas y política de solapamiento aplicada por el servicio; no borrar palabras reales para mejorar WER.
+- [ ] M1.3 / QA01: recuperar audio FLEURS de referencia o reconstruir 20 WAV originales en orden comprobado; conservar manifiesto, hashes y referencia de 449 palabras. Medir S/D/I y WER con criterios de abajo.
+- [ ] M1.4 / QA02–03: dos clases argentinas de 10–15 min con referencias humanas y consentimiento; reservar holdout, evaluar ambas independientemente. Si el audio es privado, ejecutar en dispositivo autorizado, no nube.
+- [ ] Puerta: QA01–05 aprobados, sin pérdida ni tokens visibles; ningún cambio de motor salvo evidencia P0 no resoluble en pipeline.
+
+### M2 — Conversión, UI y exportación (P0)
+- [ ] QA06–07: validar modos Texto y Audio con entrada AAC; TXT completo, UTF-8, M4A válido y duración equivalente por ffprobe/reproducción.
+- [ ] QA08: implementar decodificación y recodificación a AAC para pistas no AAC compatibles. Actualmente se extrae directamente AAC; no anunciar soporte general hasta probarlo. Sincronizar cancelación, archivos temporales y errores.
+- [ ] QA09: modo Ambos, dos archivos correctos, guardar mediante SAF local, compartir, nombres seguros, evitar sobrescritura y mezcla de resultados; probar selector real y reapertura.
+- [ ] QA10: video sin audio, archivo corrupto, pista cifrada/códec no soportado, permisos y errores legibles; sin salidas falsas ni crash.
+- [ ] Puerta: QA06–10 aprobados; la prueba integrada M1.1 aporta evidencia, pero no reemplaza cada caso.
+
+### M3 — Segundo plano, durabilidad y rendimiento (P0)
+- [ ] QA11: clase 60–90 min y archivo >1 GiB, almacenamiento y tiempos medidos; sin ANR/OOM/pérdida de contenido.
+- [ ] QA12–13: pantalla bloqueada, notificación, retorno a UI, cancelación segura de ASR/extracción y recuperación del TXT parcial. Servicio, estados y guardado parcial ya existen; validar comportamiento real.
+- [ ] QA14: implementar cola persistente, ID de trabajo, referencia a origen, checkpoint por segmento y recuperación tras muerte de proceso/reinicio. Evitar repetir/borrar bloques y conservar cada resultado; resolver permisos URI persistentes. El estado y TXT parcial actuales no equivalen a reanudación durable.
+- [ ] QA15: medir espacio real de instalación y copia de pesos, prever espacio de salida, fallar sin pérdida ante disco lleno; validar onTimeout de servicio y recuperación. No eliminar resultados del usuario.
+- [ ] QA16: certificación offline, Edge 40 y segundo ARM64 físico 4 GB; medir RTF total, PSS muestreada y estabilidad con criterios originales. Android traducido no sustituye hardware.
+- [ ] Puerta: QA11–16 aprobados en entornos apropiados, cola/checkpoints probados y requisitos mínimos sustentados.
+
+### M4 — Importación local múltiple y Drive (P1)
+- [ ] QA17: selección de varios archivos y carpetas mediante SAF; cola con errores aislados, cada archivo exactamente una vez; estado y resultados individuales.
+- [ ] QA18: enlace público individual autorizado; validar URL, descarga local, hash, progreso, cancelación y errores, después ASR offline. Actualmente el manifest no declara INTERNET; habilitar red solo cuando el flujo lo requiera, sin trasladar ASR al servidor.
+- [ ] QA19: carpeta pública autorizada, enumeración/descarga de archivos compatibles, deduplicación y permisos denegados; no eludir restricciones ni exigir una cuenta externa para archivos locales. Si el proveedor exige autorización, usar SAF y documentar el límite.
+- [ ] QA20: exportar TXT/M4A a proveedor Drive vía SAF con cuenta de prueba autorizada; verificar archivos abiertos desde Drive. No almacenar credenciales personales en CI.
+- [ ] Puerta: QA17–20 aprobados; importación con red separada del procesamiento local.
+
+### M5 — Release candidate (P0)
+- [ ] Revisar licencias de aplicación, sherpa-onnx y modelo convertido, avisos y permisos de redistribución. No publicar pesos/APK hasta acreditar licencia y atribución.
+- [ ] Preparar firma de release estable, custodia privada de claves y reproducibilidad, versión/hash y tamaño final. Probar instalación y actualización con datos existentes (QA22).
+- [ ] Cerrar P0 y P1 del alcance acordado; ejecutar una regresión final sobre la misma RC firmada, incluyendo los dos dispositivos físicos; conservar matriz, evidencias, notas y requisitos reales. Si cambia código, nueva RC y regresión según impacto.
+- [ ] Puerta: cero bloqueantes, 100% de QA acordado, firma/upgrade y licencia; publicar solo artefacto autorizado.
+
+### M6 — Web de distribución (P1)
+- [x] Existe base estática en `site/` (HTML y logo); no demuestra despliegue.
+- [ ] QA21: desplegar sitio estático Render (sin backend de ASR), revisar HTTPS, móvil, instrucciones, requisitos, privacidad, versión, hash y enlace a APK firmada autorizada; no publicar descarga experimental como estable.
+- [ ] Coordinar con M5: validar web antes de cierre global, habilitar descarga de producción solo con RC aprobada y licencias verificadas. Sin dependencia de Render durante la transcripción.
+
+### P2 — Después de v1.0
+Diccionario, idiomas adicionales, mejoras visuales no bloqueantes, formatos adicionales y otros motores. No comprometer estos cambios antes del cierre P0/P1.
+
+## Orden y dependencias
+
+1. M1.1 + pruebas de salidas existentes (M2), luego corregir P0 concretos encontrados; en paralelo recuperar corpus y referencias autorizadas.
+2. M1.2–M1.4, QA06–10 y M3; cerrar problemas de calidad/durabilidad y mediciones físicas.
+3. M4 sobre cola estable; preparar licencias y firma en paralelo sin distribuir todavía.
+4. M5 y M6 coordinados; QA21 y QA22, regresión y publicación autorizada.
+
+Sin fechas de entrega artificiales: la transición entre hitos depende de evidencias y puertas de salida.
 
 ## Principios
 - Android ARM64; reconocimiento 100% local, sin backend ni cuenta para archivos locales. Windows es entorno de desarrollo, no de ejecución.
@@ -16,7 +104,7 @@ Fecha: 2026-12-02. Alcance propuesto; criterios congelados antes de medir.
 ## Hitos y puertas
 | Hito | Prioridad | Entregable | Puerta de salida |
 |---|---|---|---|
-| M0 | P0 | Repositorio privado, fuentes reales, inventario y hashes de dependencias, baseline APK y QA | Clone limpio, CI básico verde, build completo local con assets verificadas; baseline sin cambios |
+| M0 | P0 | Repositorio, fuentes reales, inventario y hashes de dependencias, baseline APK y QA | Clone limpio, CI básico verde, build completo local con assets verificadas; baseline sin cambios |
 | M1 | P0 | Motor/pipeline: decodificación por streaming, cortes por pausas, tratamiento explícito de tokens desconocidos, continuidad y telemetría | QA01–QA05; conservar referencia, no borrar repeticiones reales, WER y omisiones dentro del umbral |
 | M2 | P0 | TXT/audio/ambos, M4A AAC también para pistas no AAC compatibles con decodificador, guardado/compartir, mensajes de error, progreso | QA06–QA10; salidas reproducibles y completas |
 | M3 | P0 | Cola durable, cancelar, checkpoints y recuperación, almacenamiento, segundo plano, clase larga y archivo >1 GiB | QA11–QA16; sin OOM/ANR, sin pérdida silenciosa y reanudación explícita |
@@ -34,10 +122,10 @@ Fecha: 2026-12-02. Alcance propuesto; criterios congelados antes de medir.
 
 ## Entornos y herramientas
 - Windows + PowerShell 7, Android Studio, Kotlin/Gradle Wrapper, JDK17, SDK36, ADB. Ruta D:\CU. Compilar desde el directorio del proyecto y usar códigos de salida reales.
-- GitHub: privado al principio, main estable y ramas por incidencia, commits pequeños, Issues con ID QA, PR y CI. No ONNX/APK/AAR/keystore/clases privadas/logcat en Git. Modelo y AAR con URL, revisión, SHA256 y licencia; agregar hash de tokens antes de certificar. GitHub Releases solo APK firmada si <2 GiB y si licencia permite redistribución; repo privado restringe descarga. No publicar claves ni archivos de estudiantes.
-- GitHub Actions: Linux/JDK17 para compilación Kotlin/lint/unidades sin pesos. La compilación completa con pesos y la prueba física son puertas separadas. CI inicial es smoke, no certifica motor.
+- GitHub: privado durante la preparación inicial; publicación del código por decisión explícita del propietario, previa revisión de información sensible e historial. La visibilidad no autoriza redistribución de modelos ni APK. Main estable y ramas por incidencia, commits pequeños, Issues con ID QA, PR y CI. No ONNX/APK/AAR/keystore/clases privadas/logcat en Git. Modelo y AAR con URL, revisión, SHA256 y licencia; hash de tokens ya verificado; licencias pendientes. GitHub Releases solo APK firmada si <2 GiB y si licencia permite redistribución; repo privado restringe descarga. No publicar claves ni archivos de estudiantes.
+- GitHub Actions: Linux/JDK17 para Kotlin/lint/unidades sin pesos; workflow manual adicional para APK completa y Android API 35 x86_64 con traducción ARM64, ya validado con muestra sintética. Usar runner estándar, cuota confirmada, reserva de 20 GiB antes de build y 10 GiB antes de arranque; no activar costes sin autorización. La prueba física sigue siendo puerta separada. No repetir smoke aislado sin cambios relevantes.
 - Python 3 + FFmpeg/ffprobe en Windows: corpus y hashes, WER, audio/formatos. JUnit para lógica; AndroidX Test/Espresso/UI Automator para flujos; adb/logcat/meminfo/batterystats para evidencia. UI Automator o Maestro opcional para selector del sistema. No duplicar herramientas con igual función.
-- Dispositivos: Edge 40 8 GB ARM64; segundo Android ARM64 4 GB físico (con acceso autorizado), Android 8+ solo si se demuestra compatibilidad real. Emulador sirve para UI; no certifica rendimiento. Firebase Test Lab opcional para pruebas cortas, cuotas vigentes; no subir grabaciones privadas. No depender de nube para uso de APK.
+- Dispositivos: Edge 40 8 GB ARM64; segundo Android ARM64 4 GB físico (con acceso autorizado), Android 8+ solo si se demuestra compatibilidad real. Emulador traducido sirve para pruebas funcionales compatibles; no certifica rendimiento físico. Firebase Test Lab opcional para pruebas cortas, cuotas vigentes; no subir grabaciones privadas. No depender de nube para uso de APK.
 - Render: sitio estático desde site/ de main, autodeploy solo cambios aprobados; no ejecutar ASR. Revisar cuota y permisos. Sin costos adicionales deliberados; no habilitar facturación ni planes pagos sin aprobación.
 
 ## Control de alcance
@@ -47,7 +135,7 @@ Fecha: 2026-12-02. Alcance propuesto; criterios congelados antes de medir.
 4. Registro: ID de caso, commit, APK SHA, versión Android/dispositivo, modelo SHA, fuente audio SHA, duración audio real, total y tiempo inferencia, WER S/D/I, PSS muestreada, evidencia y PASS/FAIL/BLOCKED. No usar un archivo de otra ejecución como resultado nuevo.
 
 ## Bloqueantes actuales
-- No hay acceso directo a D:\CU ni al ADB desde ChatGPT. La copia exacta compilada debe subirse desde Windows.
-- FLEURS MP4 no aparece en ruta esperada. Buscar en teléfono/Windows, verificar contra manifiesto anterior, reconstruir de WAV originales si no existe. No generar una nueva muestra aleatoria.
-- Falta segunda referencia de clase real y segundo teléfono de pocos recursos. Falta verificar licencias y redistribución del modelo convertido, firma estable y tamaño final APK.
-- No se ha creado repo ni servicio Render para este producto. No publicar demo como descarga estable antes de RC.
+- No hay acceso directo a D:\CU ni al ADB desde ChatGPT. La APK M0 exacta permanece local; la reconstrucción remota verificada es otro artefacto, no se requiere subir la original para avanzar.
+- Referencia TXT y manifiesto de segmentos FLEURS localizados; el MP4 original no aparece en ruta esperada. Buscar en teléfono/Windows, verificar contra manifiesto anterior, reconstruir de WAV originales si no existe. No generar una nueva muestra aleatoria.
+- Faltan corpus/clases reales con referencias autorizadas, segundo teléfono ARM64 de 4 GB y mediciones físicas. Falta verificar licencias y redistribución del modelo convertido, firma estable y tamaño final APK.
+- Repositorio GitHub creado; existe base HTML estática. No se ha acreditado un servicio Render desplegado para este producto. No publicar demo como descarga estable antes de RC.

@@ -10,7 +10,7 @@ Complementa ROADMAP.md y MATRIZ_QA.csv; conserva los 22 casos y sus umbrales. No
 6. M4, M6: probar cuando funcionalidades e infraestructura existan; QA20 requiere proveedor Drive autorizado y cuenta de prueba. No usar credenciales personales en CI.
 
 ## Límites operativos
-- No habilitar facturación, runners grandes, publicar repositorio, subir grabaciones privadas, almacenar claves de firma ni cambiar pesos o ABI. Preflight manual con confirmación explícita de cuota disponible; timeout 5 min, sin descargar imagen ni modelo. No repetir si resulta bloqueado sin resolver la causa.
+- No habilitar facturación, runners grandes, cambiar visibilidad sin decisión explícita del propietario, subir grabaciones privadas, almacenar claves de firma ni cambiar pesos o ABI. Preflight manual con confirmación explícita de cuota disponible; timeout 5 min, sin descargar imagen ni modelo. No repetir si resulta bloqueado sin resolver la causa.
 - Firebase Test Lab es alternativa condicionada a proyecto autorizado, plan sin cobros, cuota y compatibilidad con tamaño APK (986860114 bytes), duración y ABI. No se ha configurado ni probado. Verificar límites antes de transferir binarios.
 - Cada resultado registra ID, commit, hash APK/modelo/fixture, entorno/ABI/API, duración, estado PASS/FAIL/BLOCKED, logs y métricas aplicables. Un resultado parcial de unidad no aprueba un caso funcional.
 - APK M0 local: commit e2641a3f55df04dc117e5ed8c32c447b5c51f600; SHA256 fb75f68f360a46612f7ad132da17c4c83421770c314a484c98cdec216896a4a9. Referencia y segmentos FLEURS localizados en D:\Descargas\Conversor_Roadmap_v1\referencia_fleurs_local, audio pendiente. ADB sin dispositivo en último diagnóstico.
@@ -20,7 +20,7 @@ Complementa ROADMAP.md y MATRIZ_QA.csv; conserva los 22 casos y sus umbrales. No
 - https://developer.android.com/studio/run/emulator-acceleration
 - https://firebase.google.com/docs/test-lab/usage-quotas-pricing
 
-Estado: matriz reorganizada; entorno Android x86 con traducción ARM64 acreditado para arranque, inferencia pendiente.
+Estado vigente 2026-12-03: entorno Android x86 con traducción ARM64 y smoke directo de Parakeet aprobados; pipeline integrado pendiente. Los apartados de incidentes conservan su contexto histórico.
 
 ## Incidencia de infraestructura: ARM64 nativo
 - Run 47019566204 (https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47019566204): BLOCKED, host aarch64 y 34 GB libres, KVM no accesible, emulador y sdkmanager ausentes. No repetir sin cambio de entorno.
