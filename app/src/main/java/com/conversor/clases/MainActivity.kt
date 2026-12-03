@@ -381,8 +381,7 @@ class MainActivity : Activity() {
         refreshFromService()
     }
 
-    private fun safeBaseName(): String = videoName.substringBeforeLast('.', videoName)
-        .replace(Regex("[^\\p{L}\\p{N}_. -]"), "_").take(80)
+    private fun safeBaseName(): String = ProcessingRules.safeBaseName(videoName)
 
     private fun saveDocument(type: String, name: String, code: Int) {
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -549,7 +548,7 @@ class MainActivity : Activity() {
         if ((state == "cancelled" || state == "error") && !showHomeAfterCompletion) show("progress")
         status.text = if (interrupted) "Servicio interrumpido. Puede existir un TXT parcial." else
             prefs.getString(TranscriptionService.KEY_MESSAGE, "Procesando…")
-        val percent = if (durationMs > 0) ((audioMs * 100.0) / durationMs).toInt().coerceIn(0, 99) else 0
+        val percent = ProcessingRules.confirmedProgress(audioMs, durationMs)
         progressBar.isIndeterminate = durationMs <= 0 && active
         if (!progressBar.isIndeterminate) progressBar.progress = if (state == "completed") 100 else percent
         progressLabel.text = if (durationMs > 0) "$percent% confirmado · Bloques $done/${maxOf(done, total)}" else
@@ -625,15 +624,7 @@ class MainActivity : Activity() {
                         buffer.clear()
                         val size = extractor.readSampleData(buffer, 0)
                         if (size < 0) break
-                        val sampleFlags = extractor.sampleFlags
-                        check(sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
-                            "La pista AAC está cifrada"
-                        }
-                        check(sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME == 0) {
-                            "La pista AAC contiene muestras parciales no compatibles con la extracción directa"
-                        }
-                        val muxerFlags = if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
-                            MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                        val muxerFlags = ProcessingRules.muxerFlags(extractor.sampleFlags)
                         info.set(0, size, extractor.sampleTime, muxerFlags)
                         buffer.position(0)
                         buffer.limit(size)
