@@ -21,3 +21,7 @@ Complementa ROADMAP.md y MATRIZ_QA.csv; conserva los 22 casos y sus umbrales. No
 - https://firebase.google.com/docs/test-lab/usage-quotas-pricing
 
 Estado: matriz reorganizada; ejecución remota no acreditada.
+
+## Incidencia de infraestructura: ARM64 nativo
+- Run 47019566204 (https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47019566204): BLOCKED, host aarch64 y 34 GB libres, KVM no accesible, emulador y sdkmanager ausentes. No repetir sin cambio de entorno.
+- Alternativa: workflow manual qa-arm-translation.yml, Ubuntu x86_64, API 35 google_apis x86_64, timeout 15 min, confirmación de cuota. Verifica arranque y propiedades ABI/native bridge sin APK ni pesos. Referencia comunitaria: https://github.com/ReactiveCircus/android-emulator-runner/issues/458. Un resultado positivo no garantiza JNI sherpa ni rendimiento; siguiente puerta es ejecución real. Si falla, evaluar Test Lab antes de transferir APK. No cambiar ABI del producto ni umbrales.
