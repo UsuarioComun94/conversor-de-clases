@@ -1,5 +1,5 @@
 # Conversor de Clases — Roadmap hacia v1.0
-Actualización: **2026-12-03** (Argentina). Revisión documental 1.6 (candidatos QA14 y QA15); versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
+Actualización: **2026-12-03** (Argentina). Revisión documental 1.7 (candidata QA08 + QA14 + QA15); versión del producto: 0.2 experimental. Los criterios originales se conservan. No es una release estable.
 
 ## Estado ejecutivo
 
@@ -46,7 +46,7 @@ Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado
 
 ### M2 — Conversión, UI y exportación (P0)
 - [ ] QA06–07: validar modos Texto y Audio con entrada AAC; TXT completo, UTF-8, M4A válido y duración equivalente por ffprobe/reproducción.
-- [ ] QA08: implementar decodificación y recodificación a AAC para pistas no AAC compatibles. Actualmente se extrae directamente AAC; no anunciar soporte general hasta probarlo. Sincronizar cancelación, archivos temporales y errores.
+- [ ] QA08: [candidata unificada](../qa/QA08_QA15_AUDIO_INTEGRADO.md) conserva remux AAC y añade AAC-LC 16 kHz para pistas no AAC decodificables, con la misma protección de espacio y cancelación de QA15. 19/19 controles JVM (incluye regresión QA14). Falta validar MediaCodec/MediaMuxer y el flujo en Android; no anunciar soporte general.
 - [ ] QA09: modo Ambos, dos archivos correctos, guardar mediante SAF local, compartir, nombres seguros, evitar sobrescritura y mezcla de resultados; probar selector real y reapertura.
 - [ ] QA10: video sin audio, archivo corrupto, pista cifrada/códec no soportado, permisos y errores legibles; sin salidas falsas ni crash.
 - [ ] Puerta: QA06–10 aprobados; la prueba integrada M1.1 aporta evidencia, pero no reemplaza cada caso.

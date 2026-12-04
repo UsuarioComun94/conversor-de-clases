@@ -95,4 +95,62 @@ class OutputStorageTest {
     @Test fun addingTheReserveNeverOverflows() {
         assertThrows(IOException::class.java) { OutputStorage({ Long.MAX_VALUE }, 1L).checkSpace(dir.root, Long.MAX_VALUE) }
     }
+
+    @Test fun sharedAudioPathCancelsBeforeStartingOrWritingTheNextPacket() {
+        val target = dir.newFile("result.m4a").apply { writeText("prior") }
+        val storage = OutputStorage({ Long.MAX_VALUE }, 0)
+        var cancelled = true
+        val checkCancellation: () -> Unit = { if (cancelled) throw CancellationException() }
+        assertThrows(CancellationException::class.java) {
+            storage.publishAudio(target, checkCancellation) { _, _ -> fail("Unexpected writer start") }
+        }
+        cancelled = false
+        assertThrows(CancellationException::class.java) {
+            storage.publishAudio(target, checkCancellation) { staged, budget ->
+                budget.beforePacket(3)
+                staged.writeText("new")
+                cancelled = true
+                budget.beforePacket(2)
+                fail("Unexpected permission to write after cancellation")
+            }
+        }
+        assertEquals("prior", target.readText())
+        assertEquals(setOf("result.m4a"), dir.root.list()!!.toSet())
+    }
+
+    @Test fun sharedAudioPathPreservesPriorOnFinalizeBudgetOrLateCancelThenPublishesValidResult() {
+        val target = dir.newFile("result.m4a").apply { writeText("prior") }
+        var usable = 100_000_000L
+        var cancelled = false
+        val storage = OutputStorage({ usable }, 0)
+        val checkCancellation: () -> Unit = { if (cancelled) throw CancellationException() }
+        assertThrows(IOException::class.java) {
+            storage.publishAudio(target, checkCancellation) { staged, budget ->
+                budget.beforePacket(3)
+                staged.writeText("new")
+                usable = OutputStorage.AUDIO_BASE_OVERHEAD
+                budget.beforeFinalize()
+                fail("Unexpected permission to finalize without overhead")
+            }
+        }
+        assertEquals("prior", target.readText())
+        usable = 100_000_000L
+        assertThrows(CancellationException::class.java) {
+            storage.publishAudio(target, checkCancellation) { staged, budget ->
+                budget.beforePacket(3)
+                staged.writeText("new")
+                budget.beforeFinalize()
+                cancelled = true
+            }
+        }
+        assertEquals("prior", target.readText())
+        cancelled = false
+        storage.publishAudio(target, checkCancellation) { staged, budget ->
+            budget.beforePacket(3)
+            staged.writeText("new")
+            budget.beforeFinalize()
+        }
+        assertEquals("new", target.readText())
+        assertEquals(setOf("result.m4a"), dir.root.list()!!.toSet())
+    }
 }

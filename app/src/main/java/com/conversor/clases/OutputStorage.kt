@@ -62,10 +62,24 @@ internal class OutputStorage(
         }
     }
 
+    fun publishAudio(
+        target: File,
+        verifyNotCancelled: () -> Unit,
+        write: (File, AudioBudget) -> Unit
+    ) {
+        verifyNotCancelled()
+        publish(target, AUDIO_BASE_OVERHEAD, beforeReplace = verifyNotCancelled) { staged ->
+            write(staged, AudioBudget(staged, verifyNotCancelled))
+        }
+    }
+
     private fun parent(file: File): File = requireNotNull(file.absoluteFile.parentFile)
 
     /** Container overhead estimate + staged bytes; it is not a promise about native muxer growth. */
-    inner class AudioBudget(private val staged: File) {
+    inner class AudioBudget(
+        private val staged: File,
+        private val verifyNotCancelled: () -> Unit = {}
+    ) {
         private val folder = parent(staged)
         private var totalPacketBytes = 0L
         private var packets = 0L
@@ -73,6 +87,7 @@ internal class OutputStorage(
         private var nextProbe = 0L
 
         fun beforePacket(packetBytes: Int) {
+            verifyNotCancelled()
             require(packetBytes > 0)
             totalPacketBytes = Math.addExact(totalPacketBytes, packetBytes.toLong())
             packets = Math.addExact(packets, 1L)
@@ -88,6 +103,7 @@ internal class OutputStorage(
         }
 
         fun beforeFinalize() {
+            verifyNotCancelled()
             val pending = maxOf(0L, totalPacketBytes - staged.length())
             checkSpace(folder, Math.addExact(trailerBytes(), pending))
         }
