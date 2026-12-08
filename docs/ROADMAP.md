@@ -37,6 +37,8 @@ Muestra sintética: «Esta es una prueba de transcripción de audio.» Resultado
 - [ ] Mantener integridad de baseline, revisar advertencias de Lint por impacto real antes de RC (no actualizar toolchain sin causa).
 
 ### M1 — Pipeline y calidad (P0)
+
+Complemento específico desde 2026-12-08: [roadmap de precisión ASR](ROADMAP_PRECISION.md), con subtareas PREC01–PREC13, objetivos avanzados no vinculantes, protocolo de evaluación y optimización sin modificar las puertas vigentes.
 - [x] Motor Parakeet Ultra INT8 con sherpa-onnx inicializado e inferencia breve acreditada en Android remoto.
 - [ ] **M1.1 / siguiente:** crear fixture sintético MP4 AAC, ejecutar entrada local real con URI persistente, verificar extracción, remuestreo mono 16 kHz, segmentación y transcripción a TXT; comprobar salida y log de segmentos. Ejecución separada del smoke directo; no dar por probado el flujo UI por invocar solo el motor.
 - [ ] M1.2 / QA04–05: silencio/ruido, palabras en límites de segmentos, repeticiones legítimas, tokens internos/UTF-8; validar continuidad y telemetría. Revisar cortes por pausas y política de solapamiento aplicada por el servicio; no borrar palabras reales para mejorar WER.

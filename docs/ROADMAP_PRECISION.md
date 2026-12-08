@@ -1,0 +1,69 @@
+# Roadmap de precisión ASR — hacia v1.0
+
+Fecha: 2026-12-08. Base inspeccionada: `4a43ea0140770fd2d74aa19141b78475dde0ae13`. Complementa [roadmap general](ROADMAP.md), [matriz QA](../qa/MATRIZ_QA.csv) y [protocolo de continuidad](PROTOCOLO_CONTINUIDAD.md). No modifica el producto ni sus puertas de aceptación. Por traducciones se entiende aquí transcripción de voz a texto en español; traducción entre idiomas no forma parte de este alcance.
+
+## Objetivo y restricciones
+Minimizar errores de reconocimiento sin sacrificar integridad, privacidad, estabilidad ni requisitos físicos. Mantener Parakeet Ultra INT8 + sherpa-onnx 1.13.6, CPU, Android ARM64 y ASR local. No activar servicios de pago ni descargar audio privado a CI público. No cambiar motor, cuantización o pesos salvo fallo P0 demostrado e irresoluble con pipeline, decisión documentada y autorización. No añadir diccionario de usuario u otras funciones P2 antes de cerrar P0/P1. Experimentos internos de léxico/decodificación solo si justifican una incidencia P0, y si la versión fijada admite el mecanismo.
+
+## Diagnóstico real
+- ParakeetOffline.kt: recognizer offline nemo_transducer, greedy_search, 2 hilos CPU, entrada 16 kHz; retorna texto recortado, no devuelve confianza ni timestamps por palabra. No asumir que el modelo o la API entregan puntuaciones calibradas o admiten hotwords/beam search.
+- StreamingPcmDecoder.kt: PCM 16-bit/float, mezcla de canales, interpolación lineal de frecuencia, búsqueda de corte silencioso por RMS entre ~23 y 28 s con ventana 0.2 s y umbral relativo acotado; corte al máximo si no hay silencio. Relleno final hasta 1 s si es corto. Soporta solapamiento en Chunker.
+- TranscriptionService.kt: solicita 28 s y overlapSeconds=0; decodifica, transcribe, concatena mediante ProcessingRules.appendSegment, guarda TXT parcial, registra límites de bloques y texto en QA debug (no timestamps de palabra). Lee extras vocabulary/fast_mode sin aplicarlos al reconocedor. No hay segunda pasada ni tratamiento explícito de incertidumbre en esta ruta.
+- Hipótesis a probar, no defectos demostrados por métricas: aliasing en remuestreo descendente, pérdida de voz al mezclar canales, corte de palabras, errores en silencio, errores de vocabulario técnico, pérdida/duplicación al recuperar trabajos. No activar solapamiento sin una reconciliación comprobada; no eliminar repeticiones legítimas por coincidencia textual.
+- [Smoke 47104877250](https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/47104877250): 3.52675 s de voz sintética, texto idéntico, 0% WER para esa frase, 19.469 s carga, 15.152 s inferencia. No acredita calidad real, pipeline multimedia ni rendimiento físico.
+- Histórico Whisper (FLEURS, 449 palabras): 13 sustituciones, 3 omisiones, 4 inserciones, WER 4.45%; variante reconstruida 10.24%. No comparar hasta usar corpus, normalización y condiciones comunes. FLEURS original faltante; referencia y manifiesto existen según evidencia previa.
+
+## Métricas y objetivos
+WER = 100 * (S+D+I)/N; S sustituciones, D omisiones, I inserciones y N palabras de referencia. D/N e I/N se reportan separados; WER puede superar 100%. Micro-WER con suma de errores y palabras, macro por clase y desglose por condición (ruido, acento, término, corte). CER complementario, error de números/unidades, términos críticos exactos, frases completas omitidas, repeticiones artificiales, falsos positivos en silencio (caso sin referencia no tiene WER definido). Conservar texto bruto y normalizado, política fija de puntuación, mayúsculas, Unicode NFC, números y acentos; no ocultar errores semánticos por normalización. Registrar conteos enteros y referencias antes de medir. Reportar incertidumbre y tamaño de muestra; no elegir por diferencias triviales.
+
+| Métrica | Puerta vigente | Meta avanzada propuesta |
+|---|---|---|
+| FLEURS WER | <=5% | <=2% |
+| FLEURS omisiones | <=1%, máximo 4/449 | <=0.5%, máximo 2/449 |
+| Clases argentinas WER | <=10% en cada clase | <=5% en cada clase |
+| Clases argentinas omisiones | <=3% | <=1% |
+| Duplicación artificial / tokens internos / pérdida de frases completas | 0 según QA aplicable | 0 |
+| RTF total Edge 40 | <=1 | <=0.5 (ya objetivo no obligatorio) |
+| PSS Edge 40 / ARM64 físico 4 GB | <=2.5 GiB / <=1.8 GiB y sin OOM | no aumentar sin justificación |
+| Clase larga / archivo grande | 60–90 min / >1 GiB | preservar puerta |
+
+Las metas avanzadas no sustituyen requisitos vigentes, no son promesas ni nuevos bloqueantes autorizados. Con 449 palabras, <=5% equivale a máximo 22 errores y <=2% a máximo 8 errores. No bajar criterios para pasar.
+
+## Corpus y prevención de sobreajuste
+- Recuperar los 20 WAV de FLEURS es-419 y orden exacto a partir del manifiesto/referencia; conservar hash de archivos, origen, licencia y parámetros de concatenación. Si solo se reconstruye el contenido, declarar que no es el MP4 original byte a byte. QA01 permanece BLOCKED hasta tener corpus comparable.
+- Separar desarrollo (fixtures y clase técnica autorizada 10–15 min), validación durante ajuste (material adicional autorizado si disponible), holdout (segunda clase argentina 10–15 min, voces no usadas para ajustar). Una vez abierto el holdout final, no retocar con sus resultados sin nueva evaluación independiente. Documentar cualquier tamaño insuficiente o contaminación.
+- Fixtures controlados: MP4 AAC, distintas tasas (16/44.1/48 kHz), canales, voz débil, ruido/reverberación, silencios, palabras que cruzan cortes, repeticiones reales, cifras/unidades, acentos y última sílaba. Referencias humanas revisadas para audio real; sintético para reproducibilidad y pruebas de borde, no para certificar exactitud general.
+- En GitHub público solo referencias/fixtures no privados y con permiso de redistribución; para clases privadas conservar localmente hashes e informes agregados sin texto sensible. No publicar grabaciones, nombres de estudiantes, logs de segmentos privados ni APK/pesos.
+
+## Fases y entregables
+Todas las tareas siguientes están pendientes salvo las evidencias históricas arriba. IDs PREC no reemplazan QA01–QA22; son subtareas trazables.
+
+| ID | Prioridad | Tarea | Aceptación / evidencia |
+|---|---|---|---|
+| PREC01 | P0 | M1.1: MP4 real por ruta de servicio y exportación | TXT y M4A correctos, PCM y segmentos comprobables; QA06–09 según alcance, sin sustituir UI por ASR directo |
+| PREC02 | P0 | Evaluador reproducible Linux/Python: alineación S/D/I, WER, CER, omisiones e inserciones, desglose y hashes | Tests de inserción/omisión/sustitución/repetición/acento/vacío; política de normalización congelada; JSON/CSV de resultados |
+| PREC03 | P0 | Corpus fijo y baseline Parakeet sin cambios | QA01 y clase de desarrollo QA02; misma entrada que comparaciones, medir por condición y documentar bloqueos |
+| PREC04 | P0 | Auditoría de PCM/decodificación | Comparar duración, muestras, amplitud, tasas y canales contra referencia FFmpeg; detectar discontinuidades/EOS, aliasing, clipping y cancelaciones de fase |
+| PREC05 | P0 | Experimentos de remuestreo y canales | Baseline lineal frente a filtro antialias/resampler de calidad y política de canales; preservar 16 kHz, muestras y voz; adoptar solo con evidencia y coste admisible |
+| PREC06 | P0 | Segmentación y detección de voz | Comparar corte vigente con cortes por pausas y opciones VAD local compatibles; medir voz débil, ruido, silencio, final corto y frases cruzadas; no descartar voz solo por baja energía |
+| PREC07 | P0 | Solapamiento y reconciliación | 0 s vs 1/2 s, respetar límite de entrada acreditado (si se añade contexto reducir bloque principal si procede); unión limitada al intervalo común, no dedup global, probar repeticiones legítimas y palabras cortadas |
+| PREC08 | P0 | Tokens y texto fiable | Conservar salida bruta QA, convertir tokens internos en indicación explícita de incertidumbre, sin inventar correcciones; comprobar Unicode, números, unidades y términos técnicos. QA04–05 |
+| PREC09 | P0 condicional | Decodificación/segunda pasada selectiva | Solo si baseline/pipeline no cumple y API/modelo fijados soportan alternativa: comparar greedy vs búsqueda alternativa, o redecodificar segmentos dudosos con contexto distinto; disparadores evaluados (no inventar confianza), resolución conservadora, medir errores y RTF/PSS |
+| PREC10 | P0 | Continuidad de clase larga | Validar QA11–16, checkpoints por segmento con ID/rango/huella, reanudación sin huecos ni duplicados; comparar salida corrida continua frente a interrupción; medir RAM/RTF y almacenamiento |
+| PREC11 | P0 | Evaluación final independiente | Congelar candidato, ejecutar QA01–05, QA11–16 pertinentes y holdout QA03; cumplir puertas originales, documentar metas avanzadas alcanzadas/no alcanzadas |
+| PREC12 | P0 condicional | Decisión de motor | Si sigue fallando P0 tras rondas justificadas, informe comparativo con modelos offline compatibles y licencias, misma muestra y hardware; no sustituir motor automáticamente ni implementar P2 |
+| PREC13 | P2 | Diccionario contextual de usuario y refinamiento avanzado | Solo tras cierre v1.0 o cambio de alcance autorizado; nunca reemplazar palabras por similitud sin control, medir falsos positivos en términos no presentes |
+
+## Protocolo experimental
+1. Baseline antes de modificar. Registrar commit, hashes de APK, modelo y audio, configuración, versión Android, entorno, duración, carga fría/caliente, RTF total e inferencia, PSS y S/D/I. Mantener referencia y scorer idénticos en comparaciones.
+2. Una variable a la vez; comparar resultados emparejados por archivo. Validar sintéticos y clase de desarrollo, no optimizar para el holdout. Si se cambia normalización, recalcular baseline y candidato con la misma versión y documentar.
+3. Priorizar reducción de omisiones, sustituciones de términos críticos e inserciones en silencio, además de WER. Rechazar mejora aparente que oculte pérdida de voz, introduzca duplicación o empeore puertas de rendimiento/estabilidad. Reportar delta WER en puntos porcentuales y diferencia relativa solo con denominador válido. Cuando haya suficientes unidades independientes, estimar intervalo de diferencia por bootstrap emparejado; si no, declarar incertidumbre.
+4. Seleccionar el candidato que cumpla todos los P0 y minimice WER en corpus de desarrollo/validación, sin regresión relevante por condición; congelar antes del holdout. Conservar baseline y rollback. Una ronda inicial de ajuste y segunda solo con evidencia P0, como exige roadmap general; detener si el beneficio es marginal o no reproducible.
+5. En emulador probar funcionalidad y calidad de salida; no certificar RTF ni PSS del Motorola con traducción x86. Pruebas de rendimiento finales en Edge 40 y ARM64 físico 4 GB. No habilitar facturación; agrupar pruebas para ahorrar recursos.
+6. Respaldar cada cambio versionable en rama de GitHub, prueba y evidencia; usar Linux Mint/Bash. Registrar fallos, decisiones, commit y resultados. No subir pesos/clases privadas. Actualizar QA únicamente con evidencias suficientes.
+
+## Orden inmediato
+PREC01 → PREC02 y recuperación de corpus → PREC03 → PREC04–08 según errores observados → PREC09 si procede → PREC10–11 → decisión PREC12 solo si P0 sigue incumplido. Mantener M2–M6 del roadmap general; no retrasar recuperación/seguridad por perseguir décimas de WER. No repetir el smoke aprobado por rutina.
+
+## Bloqueantes y estado
+FLEURS MP4 original no localizado; referencias reales autorizadas y holdout pendientes; no hay prueba integrada ni mediciones físicas completas. Acceso directo a Linux Mint/ADB no acreditado; workflows manuales requieren autorización cuando corresponda. Este documento es planificación verificada en Git, no implementación ni medición nueva. No se alteran estados QA ni criterios.
