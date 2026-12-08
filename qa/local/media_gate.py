@@ -145,7 +145,9 @@ def run_adb(serial, fixture, out):
         return adb("exec-out", "run-as", PKG, "cat", relative)
     def dump():
         shell("uiautomator", "dump", "/sdcard/conversor-qa-m11-ui.xml")
-        return shell("cat", "/sdcard/conversor-qa-m11-ui.xml")
+        xml = shell("cat", "/sdcard/conversor-qa-m11-ui.xml")
+        (out / "last-ui.xml").write_text(xml, encoding="utf-8")
+        return xml
     def tap(match, seconds=15):
         xy = poll(lambda: by_text(dump(), match), seconds, "No se encontró control de interfaz")
         shell("input", "tap", *xy)
@@ -181,8 +183,18 @@ def run_adb(serial, fixture, out):
     grant = persistent_read_grant(shell("dumpsys", "uri_grants", "-a"))
     require(grant, "No se acreditó un permiso URI persistido para la APK QA")
     (out / "uri_grant.txt").write_text(grant + "\n", encoding="utf-8")
-    tap(lambda t, d: t == "Ambos")
-    tap(lambda t, d: "Procesar clase" in t)
+    tap(lambda t, d: t in {"Ambos", "✓ Ambos"})
+    process_match = lambda t, d: "Procesar clase" in t
+    if by_text(dump(), process_match) is None:
+        sizes = re.findall(r"(\d+)x(\d+)", shell("wm", "size"))
+        require(bool(sizes), "No se pudo medir pantalla para desplazar la UI")
+        width, height = map(int, sizes[-1])
+        for _ in range(4):
+            if by_text(dump(), process_match) is not None:
+                break
+            shell("input", "swipe", str(width // 2), str(height * 4 // 5), str(width // 2), str(height // 4), "400")
+            time.sleep(.6)
+    tap(process_match)
     def ready():
         xml = dump()
         (out / "last-ui.xml").write_text(xml, encoding="utf-8")

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+mode="${1:-smoke}"
+[[ "$mode" == smoke || "$mode" == pipeline ]] || exit 2
 git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
@@ -13,7 +15,9 @@ if ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null; then
   sudo apt-get update -qq
   sudo apt-get install -y -qq espeak-ng ffmpeg
 fi
-mkdir -p app/libs app/src/main/assets/models/parakeet_ultra app/src/androidTest/java/com/conversor/clases/qa app/src/androidTest/assets
+mkdir -p app/libs app/src/main/assets/models/parakeet_ultra
+if [[ "$mode" == smoke ]]; then
+mkdir -p app/src/androidTest/java/com/conversor/clases/qa app/src/androidTest/assets
 cp qa/remote/ParakeetSmokeRunner.java app/src/androidTest/java/com/conversor/clases/qa/
 espeak-ng --version
 ffmpeg -version | sed -n '1p'
@@ -28,6 +32,7 @@ needle = "defaultConfig {"
 assert s.count(needle) == 1 and "testInstrumentationRunner" not in s
 p.write_text(s.replace(needle, needle + '\n        testInstrumentationRunner = "com.conversor.clases.qa.ParakeetSmokeRunner"', 1))
 PY
+fi
 curl -fL --retry 2 --connect-timeout 20 --max-time 180 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.6/sherpa-onnx-1.13.6.aar' -o app/libs/sherpa-onnx-1.13.6.aar
 echo '0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698  app/libs/sherpa-onnx-1.13.6.aar' | sha256sum -c -
 dir=app/src/main/assets/models/parakeet_ultra
@@ -41,12 +46,17 @@ done <<'HASHES'
 3f043b74924f86c5826fe6d873207cc8bda4a95981ce9b8d2dad8032f701bcaf joiner.int8.onnx
 d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d tokens.txt
 HASHES
-java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace
+tasks=(:app:assembleDebug)
+if [[ "$mode" == smoke ]]; then tasks+=(:app:assembleDebugAndroidTest); fi
+java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace
 apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 test -s "$apk"
-test -s "$test_apk"
-sha256sum "$apk" "$test_apk"
+sha256sum "$apk"
+if [[ "$mode" == smoke ]]; then
+  test -s "$test_apk"
+  sha256sum "$test_apk"
+fi
 python3 - <<'PY'
 import hashlib, pathlib, zipfile
 def digest(stream):

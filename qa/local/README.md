@@ -41,4 +41,4 @@ python qa/local/benchmark.py QA01 origen.mp4 referencia.txt hipotesis.txt \
   --expected-reference-sha256 SHA_REFERENCIA_FIJADA
 ```
 
-La salida registra S/D/I y hashes. La revisión de origen/consentimiento y pérdida/duplicación de frases sigue siendo obligatoria aunque los umbrales numéricos pasen. No subir grabaciones de alumnos, referencias privadas, resultados ni logcat a GitHub.
+La salida registra S/D/I, tasas WER, omisiones, inserciones y sustituciones, CER sobre tokens normalizados unidos por un espacio y hashes (incluido el scorer). La revisión de origen/consentimiento y pérdida/duplicación de frases sigue siendo obligatoria aunque los umbrales numéricos pasen. No subir grabaciones de alumnos, referencias privadas, resultados ni logcat a GitHub.

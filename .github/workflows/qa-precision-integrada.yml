@@ -38,22 +38,28 @@ jobs:
           df -h . "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
       - name: Reservar espacio antes de compilar
         run: bash qa/remote/reserve-space.sh prebuild
-      - name: Preparar APK con dependencias fijadas
-        run: bash qa/remote/prepare-smoke.sh
       - name: Verificar herramientas QA host
-        run: python3 -m unittest discover -s qa/local -p 'test_*.py' -v
-      - name: Liberar temporales de compilacion y preservar APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq espeak-ng ffmpeg
+          fi
+          python3 -m unittest discover -s qa/local -p 'test_*.py' -v
+      - name: Preparar APK con dependencias fijadas
+        run: bash qa/remote/prepare-smoke.sh pipeline
+      - name: Liberar temporales de compilacion y preservar APK
         shell: bash
         run: |
           set -euo pipefail
           df -h .
           test -s app/build/outputs/apk/debug/app-debug.apk
-          test -s app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           git diff --exit-code HEAD -- app/src/main
           test -z "$(git ls-files app/src/main/assets/models/parakeet_ultra app/build/intermediates app/build/tmp app/build/kotlin)" || { echo "::error::Hay archivos rastreados en rutas temporales"; exit 1; }
           rm -rf app/build/intermediates app/build/tmp app/build/kotlin app/src/main/assets/models/parakeet_ultra
           df -h .
-          sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
       - name: Ejecutar ruta real DocumentsUI y MainActivity
         shell: bash
         run: |
@@ -130,8 +136,7 @@ jobs:
           fi
           echo "ANDROID_READY: API and ARM64 bridge verified"
           apk=app/build/outputs/apk/debug/app-debug.apk
-          test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-          echo "FASE: instalacion APKs"
+          echo "FASE: instalacion APK"
           "$adb" install "$apk"
           "$adb" shell svc wifi disable
           "$adb" shell svc data disable

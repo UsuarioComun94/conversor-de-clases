@@ -1,3 +1,4 @@
+import itertools
 import json
 import subprocess
 import tempfile
@@ -75,6 +76,20 @@ class BenchmarkTests(unittest.TestCase):
         self.assertFalse(benchmark.score("QA01", " ".join(words), " ".join(words[5:]))["numeric_thresholds_pass"])
         with self.assertRaisesRegex(ValueError, "449"):
             benchmark.score("QA01", "una palabra", "una palabra")
+
+    def test_character_distance_matches_reference(self):
+        strings = ["".join(s) for n in range(5) for s in itertools.product("aá ", repeat=n)]
+        for ref in strings:
+            for hyp in strings:
+                self.assertEqual(benchmark.distance(ref, hyp)[0], benchmark.character_distance(ref, hyp))
+
+    def test_cer_and_rates(self):
+        result = benchmark.score("QA02", "sí dos", "si dos dos")
+        self.assertEqual((1, 0, 1), (result["S"], result["D"], result["I"]))
+        self.assertEqual(50, result["insertion_pct"])
+        self.assertEqual(5, result["character_edits"])
+        self.assertEqual(100, benchmark.score("QA02", "voz", "")["cer_pct"])
+        self.assertGreater(benchmark.score("QA02", "voz", "voz voz voz")["wer_pct"], 100)
 
     def test_numeric_pass_never_certifies_formal_qa(self):
         data = benchmark.score("QA02", "una clase breve", "Una clase breve.")
