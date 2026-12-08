@@ -50,3 +50,11 @@ python3 qa/local/rebuild_fleurs.py /ruta/segmentos_fleurs.json /ruta/referencia_
 ```
 
 Pruebas reales locales Python 3.13.5: 2/2 unitarias en 0.005 s, incluyendo WAV válido, ausente, tasa inválida, número de muestras erróneo, duplicados y manifiesto alterado. Reproducción integral con 20 WAV de silencio artificial y manifiesto original (solo fixture del mecanismo, no FLEURS): 3 449 280 muestras, FFprobe AAC mono 16000 Hz, duración 215.580000 s; SHA MP4 distinto del histórico como corresponde. Blobs probados: rebuild_fleurs.py 2f7213384c333ad95a66718731c93d9c4b550623 y test_rebuild_fleurs.py 82631afb8c2c0cc338ba58ab39cd5380a0af386e. No se ejecutaron nuevamente las pruebas host anteriores. QA01 permanece bloqueado por falta de WAV genuinos y validación Android; sin cambios de motor o umbrales.
+
+## Aprobación M1.1 — 48177516254
+**PASS del recorrido sintético integrado; PREC01 parcial.** No es una certificación externa ni una aprobación de v1.0.
+
+Run [48177516254](https://github.com/UsuarioComun94/conversor-de-clases/actions/runs/48177516254), job 147871390245, commit ejecutado `ab107178d40cd5092421167f3abed2a3c0747430`. Resultado SUCCESS y M11_PIPELINE_PASS; 18/18 pruebas host en 1.302 s. Emulador Android 15 API35 x86_64 con traducción ARM64 y 4096 MB configurados. APK depurable, sin prueba de rendimiento físico. Referencia y TXT exactos: «Esta es una prueba de transcripción de audio.» (8 palabras, S/D/I=0, WER/CER=0 exclusivamente en esa frase). Permiso persistente de lectura 0x1, ambas tarjetas comprobadas, cierre TRANSCRIPCION_FIN y un bloque 0–3528 ms. Audio AAC 44100 Hz estéreo, duración de entrada 3.526009 s y salida 3.529501 s (delta 3.492 ms), inferencia 8543 ms. 
+
+
+Revisión independiente y hashes registrados en [acta](evidence/M11_48177516254.md) y [JSON](evidence/M11_48177516254.json). PREC01 parcial por exportación y otros casos pendientes; no se cambia matriz formal. PREC02: 18/18 pruebas host del commit ab10717; las dos pruebas de reconstrucción incorporadas posteriormente no formaron parte de esta corrida. No repetir M1.1 sin regresión.

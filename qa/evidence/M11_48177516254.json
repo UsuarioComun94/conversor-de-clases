@@ -1,0 +1,90 @@
+{
+  "status": "PASS_M11_SYNTHETIC_SCOPE_ONLY",
+  "date": "2026-12-08",
+  "run_id": 48177516254,
+  "job_id": 147871390245,
+  "tested_commit": "ab107178d40cd5092421167f3abed2a3c0747430",
+  "environment": {
+    "android_api": 35,
+    "host_abi": "x86_64",
+    "app_abi": "arm64-v8a",
+    "native_bridge": "libndk_translation.so",
+    "avd_ram_mb": 4096
+  },
+  "host_tests": {
+    "passed": 18,
+    "total": 18,
+    "seconds": 1.302
+  },
+  "artifact": {
+    "id": 16223974496,
+    "bytes": 54389,
+    "sha256": "55942711833b070fbed34356e88a64c3aeeaaded0c052bdeeef5a3e89ab08a30",
+    "files": 11
+  },
+  "apk_sha256": "178df3c86551aa1a8239ca3c6bc99a687031682e839781fcc0beb1d7e9e57f91",
+  "input_sha256": "4e63e6d41ef5a428f845e86e35bddb786e066c6c0f980ec300abbe321cf603fa",
+  "outputs": {
+    "txt": "8b2ce594dfad631183e7b352f2d944cc290a5203e8800ae2963902aeb781daf7",
+    "m4a": "ccbf2414da43d5a969ddcad1f38c531db01d5d9fa6eb4f00871571f3d1a3cefe",
+    "segments": "238e5defa1f8a8e8fb3126631369f7c34b53e02c0b93bea252073305dd949603"
+  },
+  "evidence_sha256": {
+    "last-ui.xml": "8e47fb06776664069582a8928375e3e6a2a5e6300daaa541407a390e06f45196",
+    "m11-pass.json": "6a47697861cbc0aef97514c44afdaf0ef32b98968d688325fde138ce88e2f4d1",
+    "result-m4a-ui.xml": "8e47fb06776664069582a8928375e3e6a2a5e6300daaa541407a390e06f45196",
+    "result-txt-ui.xml": "d066649c8ea1b69e651434078d5d4f3ff16b3f42a6dc846b4afb676716a160eb",
+    "service.log": "fa343b941e8127904cdc6e760e1089e554b19619beb12490467310a616e2c8c7",
+    "uri-grants-before.txt": "dbe92967c12c25721f3b6570edbba535b7e8bcb647a6adb6da389d716aad2c87",
+    "uri-grants-after.txt": "bd2bc4e439696a03ad0a967cb54ef1a7d4fd3dc870d9a233b6056419c91dbbc4",
+    "uri_grant.txt": "e31c99e7cd667ea8c73809216eb505104a3b152864ba7b1ae829ba3256a42562"
+  },
+  "reference": "Esta es una prueba de transcripción de audio.",
+  "transcript": "Esta es una prueba de transcripción de audio.",
+  "wer_pct": 0,
+  "cer_pct": 0,
+  "words": 8,
+  "S": 0,
+  "D": 0,
+  "I": 0,
+  "source_audio_seconds": 3.526009,
+  "output_audio_seconds": 3.529501,
+  "output_audio": {
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 2,
+    "bytes": 54213
+  },
+  "inference_ms": 8543,
+  "blocks": [
+    {
+      "block": 1,
+      "startMs": 0,
+      "endMs": 3528,
+      "samples": 56460,
+      "timestampSource": "chunk_bounds_not_word_timestamps"
+    }
+  ],
+  "permission": {
+    "persisted": "0x1",
+    "persistable": "0x3",
+    "target_package": "com.conversor.clases.parakeet.qa"
+  },
+  "verification": {
+    "workflow": "SUCCESS / M11_PIPELINE_PASS",
+    "independent_checks": [
+      "ZIP SHA256 matches published artifact digest; CRC integrity OK",
+      "All three output hashes match report",
+      "TXT exact",
+      "Both result card XML labels present for target package",
+      "FFprobe AAC stereo 44100 Hz and duration verified; FFmpeg full decode exit 0",
+      "Service log and segment record reviewed; permission persisted read bit present"
+    ],
+    "limitations": [
+      "Independent check did not recover APK or source MP4 bytes; their hashes and source duration come from CI report",
+      "No physical device, SAF export/share, non-AAC/error cases, long classes or FLEURS benchmark certified",
+      "No raw artifact or model added to public repository; workflow artifact expires 2026-12-11T22:37:37Z",
+      "No formal QA01-QA22 PASS changes"
+    ]
+  }
+}
