@@ -140,5 +140,31 @@
   "matches_historical_reconstruction": false,
   "reference_words": 449,
   "expected_pcm_samples": 3449280,
-  "expected_pcm_seconds": 215.58
+  "expected_pcm_seconds": 215.58,
+  "media_validation": {
+    "status": "PASS_REPORTED_BY_USER_LINUX_MINT",
+    "source": "User-provided second verification output, 2026-12-08",
+    "wav": {
+      "sha256": "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12",
+      "codec": "pcm_s16le",
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_seconds": 215.58
+    },
+    "mp4": {
+      "sha256": "ae74dc1b4a2c01c7ebdf47adc1fd363e636138bca3285de0840f2e000bd6c048",
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 16000,
+        "channels": 1,
+        "duration_seconds": 215.58
+      },
+      "video": {
+        "codec": "mpeg4",
+        "duration_seconds": 215.56
+      },
+      "ffmpeg_full_decode_exit": 0
+    },
+    "limitations": "Hashes and decode confirmed in user-provided output; binaries not independently inspected in assistant environment; Android and WER not evaluated"
+  }
 }

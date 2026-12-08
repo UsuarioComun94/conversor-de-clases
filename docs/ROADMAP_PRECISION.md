@@ -76,3 +76,6 @@ Se detectaron ramas previas no integradas. Se reutilizan los blobs de qa/m1-pipe
 
 ## Actualización PREC03 — 2026-12-08
 Reconstrucción desde FLEURS es_419 dev (20 WAV Float32 auténticos, archivo oficial verificado por usuario) completada en Linux Mint con a0e19a6. [Hashes y evidencia](../qa/evidence/PREC03_FLEURS_DEV_20261208.json). MP4 reconstruido diferente del histórico; candidato congelado para nueva línea base, pendiente cotejo binario independiente y prueba Android QA01. No se atribuye WER histórico a este archivo ni se cambia motor.
+
+## Validación multimedia PREC03 — 2026-12-08
+Usuario confirmó ambos SHA256 y decodificación FFmpeg completa sin errores. Audio 215.58 s, 16 kHz mono; WAV PCM16, MP4 AAC. [Evidencia](../qa/evidence/PREC03_FLEURS_DEV_20261208.json). Corpus listo como entrada congelada; QA01 pendiente. Se preparó recuperador de referencias desde TSV oficial con prueba local simulada y exigencia de hashes originales; pendiente TSV oficial y gate Android de precisión. No se afirma todavía WER ni equivalencia con reconstrucción histórica.
