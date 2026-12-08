@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from uri_gate import persisted_read_records, selected_fixture
+from result_gate import scan_result_cards, result_swipe
 
 PKG = "com.conversor.clases.parakeet.qa"
 NAME = "Conversor_QA_M11.mp4"
@@ -206,12 +207,27 @@ def run_adb(serial, fixture, out):
             shell("input", "swipe", str(width // 2), str(height * 4 // 5), str(width // 2), str(height // 4), "400")
             time.sleep(.6)
     tap(process_match)
+    seen = set()
+    swipes = 0
+
     def ready():
+        nonlocal swipes
         xml = dump()
         (out / "last-ui.xml").write_text(xml, encoding="utf-8")
         if "No se pudo iniciar:" in xml or 'text="Error: ' in xml:
             raise RuntimeError("La actividad informó un error; consultar last-ui.xml")
-        return "Archivo TXT listo" in xml and "Archivo M4A listo" in xml
+        visible = scan_result_cards(xml, PKG)
+        for kind in visible - seen:
+            (out / f"result-{kind.lower()}-ui.xml").write_text(xml, encoding="utf-8")
+        seen.update(visible)
+        if seen == {"TXT", "M4A"}:
+            return True
+        gesture = result_swipe(xml, PKG, seen)
+        if gesture and swipes < 6:
+            shell("input", "swipe", *gesture)
+            swipes += 1
+            time.sleep(.6)
+        return False
     try:
         poll(ready, 270, "No aparecieron ambas salidas")
     finally:
