@@ -90,6 +90,7 @@ Diccionario, idiomas adicionales, mejoras visuales no bloqueantes, formatos adic
 Sin fechas de entrega artificiales: la transición entre hitos depende de evidencias y puertas de salida.
 
 ## Principios
+- Desde 2026-12-08, GitHub es la fuente de verdad y Linux Mint es el entorno local de referencia. Aplicar el [protocolo de continuidad y verificación](PROTOCOLO_CONTINUIDAD.md). Las rutas Windows documentadas son históricas o complementarias. Todo cambio versionable debe respaldarse y verificarse en GitHub; las evidencias y estados de QA existentes se conservan.
 - Android ARM64; reconocimiento 100% local, sin backend ni cuenta para archivos locales. Windows es entorno de desarrollo, no de ejecución.
 - Parakeet Ultra INT8 + sherpa-onnx 1.13.6 es el candidato congelado. No cambiar pesos, cuantización o motor hasta identificar un fallo P0 que no pueda resolverse con el pipeline. No prometer exactitud absoluta.
 - Base real: D:\CU. Conservar APK conocida, hash, versión y resultados. No desinstalar instalaciones con datos sin respaldo. Una única instalación de producto al cerrar.
@@ -121,7 +122,7 @@ Sin fechas de entrega artificiales: la transición entre hitos depende de eviden
 - 100% de pruebas P0 + P1 acordadas; sin crash/ANR/pérdida de datos, controles de UI sin funciones falsas, archivo vacío o sin audio produce error legible; actualización conserva archivos. Los umbrales se acuerdan antes de correr, no se bajan para que pase una versión.
 
 ## Entornos y herramientas
-- Windows + PowerShell 7, Android Studio, Kotlin/Gradle Wrapper, JDK17, SDK36, ADB. Ruta D:\CU. Compilar desde el directorio del proyecto y usar códigos de salida reales.
+- Linux Mint + Bash, Android Studio, Kotlin/Gradle Wrapper, JDK17, SDK36, ADB como entorno local de referencia desde el 8 de diciembre. Windows/PowerShell y D:\CU quedan como entorno histórico/complementario. Compilar desde el directorio del proyecto y usar códigos de salida reales. Build local Mint pendiente de acreditar.
 - GitHub: privado durante la preparación inicial; publicación del código por decisión explícita del propietario, previa revisión de información sensible e historial. La visibilidad no autoriza redistribución de modelos ni APK. Main estable y ramas por incidencia, commits pequeños, Issues con ID QA, PR y CI. No ONNX/APK/AAR/keystore/clases privadas/logcat en Git. Modelo y AAR con URL, revisión, SHA256 y licencia; hash de tokens ya verificado; licencias pendientes. GitHub Releases solo APK firmada si <2 GiB y si licencia permite redistribución; repo privado restringe descarga. No publicar claves ni archivos de estudiantes.
 - GitHub Actions: Linux/JDK17 para Kotlin/lint/unidades sin pesos; workflow manual adicional para APK completa y Android API 35 x86_64 con traducción ARM64, ya validado con muestra sintética. Usar runner estándar, cuota confirmada, reserva de 20 GiB antes de build y 10 GiB antes de arranque; no activar costes sin autorización. La prueba física sigue siendo puerta separada. No repetir smoke aislado sin cambios relevantes.
 - Python 3 + FFmpeg/ffprobe en Windows: corpus y hashes, WER, audio/formatos. JUnit para lógica; AndroidX Test/Espresso/UI Automator para flujos; adb/logcat/meminfo/batterystats para evidencia. UI Automator o Maestro opcional para selector del sistema. No duplicar herramientas con igual función.

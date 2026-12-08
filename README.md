@@ -6,6 +6,8 @@ Aplicación Android para convertir clases a texto y audio mediante reconocimient
 
 ## Roadmap y evidencias
 
+- [Protocolo de continuidad y respaldo](docs/PROTOCOLO_CONTINUIDAD.md) — GitHub como fuente de verdad, desarrollo desde Linux Mint y verificación obligatoria.
+
 - **[Roadmap completo hacia v1.0](docs/ROADMAP.md)** — estado por hito, tareas pendientes, criterios de aceptación y orden de ejecución.
 - [Matriz de 22 casos QA](qa/MATRIZ_QA.csv) — casos formales y entornos de prueba.
 - [Plan y evidencias de QA remoto](qa/PLAN_QA_REMOTO.md) — infraestructura, incidentes y smoke aprobado.
