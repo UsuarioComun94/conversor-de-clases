@@ -73,3 +73,6 @@ Se detectaron ramas previas no integradas. Se reutilizan los blobs de qa/m1-pipe
 
 ## Evidencia vigente — M1.1 aprobado (2026-12-08)
 [Acta de QA](../qa/evidence/M11_48177516254.md) y [registro de hashes](../qa/evidence/M11_48177516254.json). PREC01: PASS de generación integrada local TXT/M4A en modo Ambos, 0% WER en 8 palabras sintéticas; exportación SAF, modos separados y otras puertas pendientes. PREC02: 18/18 host del commit ejecutado, no implica evaluación de corpus ni revisión humana. PREC03: herramienta de reconstrucción incorporada en e62041c, WAV auténticos aún pendientes. No modificar modelo antes de baseline Android. Matriz formal QA sin cambios; sin repetir prueba sintética aprobada salvo regresión.
+
+## Actualización PREC03 — 2026-12-08
+Reconstrucción desde FLEURS es_419 dev (20 WAV Float32 auténticos, archivo oficial verificado por usuario) completada en Linux Mint con a0e19a6. [Hashes y evidencia](../qa/evidence/PREC03_FLEURS_DEV_20261208.json). MP4 reconstruido diferente del histórico; candidato congelado para nueva línea base, pendiente cotejo binario independiente y prueba Android QA01. No se atribuye WER histórico a este archivo ni se cambia motor.

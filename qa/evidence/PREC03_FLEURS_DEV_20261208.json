@@ -1,0 +1,144 @@
+{
+  "status": "RECONSTRUCTED_NOT_ANDROID_VERIFIED",
+  "evidence_source": "User-provided Linux Mint console output, 2026-12-08; not independent binary verification",
+  "reconstruction_commit": "a0e19a6551bbffe4e5ce0c3308c6aa1d06c8ecbb",
+  "manifest_sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65",
+  "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+  "archives": [
+    {
+      "name": "dev.tar.gz",
+      "sha256": "94f0f3d9fd89c0496385bf0991f2565410cc489a73dd18cafa0ee0177dc5c815",
+      "source": "https://huggingface.co/datasets/google/fleurs/resolve/main/data/es_419/audio/dev.tar.gz"
+    }
+  ],
+  "segments": [
+    {
+      "name": "12716912110208003007.wav",
+      "sha256": "fec39ba3280aeeed031ec7fbb8521e3e72d63329d6576f0a1c3a98aa995b44d9",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "809628312584936889.wav",
+      "sha256": "127544f49728c1fb0f88e25af352677f50392b8799a873931bedb276aa39bfa5",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "9132359738133842351.wav",
+      "sha256": "1c94de57bd7de541cb5a19128523f953a2e5df948a955713b71ab0c1402dacb6",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "6301772384907442579.wav",
+      "sha256": "61e0723bdb65fbb093b4a9175ded22c11670179dd7c9643f2e88146f5ece99b7",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "12309249212943067327.wav",
+      "sha256": "271375df67a5079e4cc9f5f5ae7c7d0bde8652cac58be5bf7dcee97a157ddc8e",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "7617330369291194520.wav",
+      "sha256": "c441ab688d54494aea82e305232ab742321ea00562c2f1c9128174a3c395ebda",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "15269603754875748715.wav",
+      "sha256": "3f9316a82c9b36598d528c586698f10ef73e21f93a2624b08080c3ddf178a2c7",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "139282854823872998.wav",
+      "sha256": "e1348514a2440801bfe3a5dc499e095a6b8e5161e8cf8333270aca271559d881",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "1724246153888262069.wav",
+      "sha256": "6887c3b1792e8af2cc8991b3defd174909a58bc51fae3407d0c39419e942c2c6",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "2698432360255509236.wav",
+      "sha256": "095430dcd6e8dd1b18eb95597797be6b3b20d4e327e2876a30ed9ad875047da1",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "4262758442093652329.wav",
+      "sha256": "efa0dbf4b403252f4387311a4490053e2fd3086a77c6769e1439c52d37fcf237",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "9035598705266738316.wav",
+      "sha256": "1260d6b1b41d30185cccf45ad8cf3acc1c1972424c9207ee7e77e3150a6d7e68",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "8780837405502012584.wav",
+      "sha256": "f63d1d0b325870d4b7b35af56ca0f5983943b81f67acaae0a2b3ef07d3975338",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "563233278035086965.wav",
+      "sha256": "dbdca0be1d3c552bc6b5bf359a22429cf87c196a315b3ceebc8f408dc99aa233",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "4154247550451398216.wav",
+      "sha256": "713d76fbb4e390cb9b881c69bae72942406f8196cbf9b651fd81dd43c2e17095",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "12832763676170496221.wav",
+      "sha256": "1e202e308112c184d59dde142f25825d730b1a991cdd46fbaef53c37986c42f7",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "14444456949745319932.wav",
+      "sha256": "d8d7c756007cc358170edcc7a3aaf6f3743d9f6a049c03d33bd8664559e58eca",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "10576560181272987628.wav",
+      "sha256": "9f7cdfc096a9d80f94f4c14204b225bb80a616809250c0ca079ef804f95ba528",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "15713060686889135136.wav",
+      "sha256": "341a499a3c9917152053302fdaafaa92b9c3221764c675422c485f363f277d27",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    },
+    {
+      "name": "2691040502038487312.wav",
+      "sha256": "d04bd51161868ee71889d1e13de2b8230deb80a5686f2773fefde24e3b96a236",
+      "archive": "dev.tar.gz",
+      "source_codec": "pcm_f32le"
+    }
+  ],
+  "pcm_policy": "Float32 finite [-1,1] to PCM16 round(x*32768), saturate +1; PCM16 unchanged; no resampling",
+  "wav_sha256": "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12",
+  "mp4_sha256": "ae74dc1b4a2c01c7ebdf47adc1fd363e636138bca3285de0840f2e000bd6c048",
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "matches_historical_reconstruction": false,
+  "reference_words": 449,
+  "expected_pcm_samples": 3449280,
+  "expected_pcm_seconds": 215.58
+}
