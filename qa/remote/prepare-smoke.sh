@@ -48,7 +48,11 @@ d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d tokens.txt
 HASHES
 tasks=(:app:assembleDebug)
 if [[ "$mode" == smoke ]]; then tasks+=(:app:assembleDebugAndroidTest); fi
-java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace
+if [[ "$mode" == pipeline ]]; then
+  bash qa/remote/gradle-retry.sh java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace
+else
+  java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace
+fi
 apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 test -s "$apk"
