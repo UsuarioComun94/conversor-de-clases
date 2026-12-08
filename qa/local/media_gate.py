@@ -12,6 +12,8 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from uri_gate import persisted_read_records, selected_fixture
+
 PKG = "com.conversor.clases.parakeet.qa"
 NAME = "Conversor_QA_M11.mp4"
 PHRASE = "Esta es una prueba de transcripción de audio."
@@ -126,13 +128,8 @@ def poll(step, seconds, description):
     raise TimeoutError(description)
 
 def persistent_read_grant(dump):
-    for block in re.split(r"(?m)^\s*UriPermission\{", dump)[1:]:
-        if not re.search(r"(?m)\btargetPkg=" + re.escape(PKG) + r"\s*$", block):
-            continue
-        flags = re.search(r"\bpersisted=0x([0-9a-f]+)\b", block, re.I)
-        if flags and int(flags.group(1), 16) & 1:
-            return block.strip()
-    return None
+    records = persisted_read_records(dump, PKG)
+    return records[0] if records else None
 
 def run_adb(serial, fixture, out):
     out.mkdir(parents=True, exist_ok=False)
@@ -160,7 +157,13 @@ def run_adb(serial, fixture, out):
     for relative in ("transcription_partial.txt", "audio_result.m4a", "qa_segmentos.jsonl", "transcription_previous.txt"):
         status = shell("run-as", PKG, "sh", "-c", "'if [ -e files/" + relative + " ]; then echo present; fi'")
         require(status.strip() != "present", "El APK ya contiene resultados; usá un emulador desechable limpio")
-    require(not persistent_read_grant(shell("dumpsys", "uri_grants", "-a")), "El APK ya tiene permisos persistidos; usá un emulador limpio")
+    def read_grants(phase):
+        raw = shell("dumpsys", "activity", "permissions")
+        (out / f"uri-grants-{phase}.txt").write_text(raw, encoding="utf-8")
+        require("ACTIVITY MANAGER URI PERMISSIONS" in raw, "No se obtuvo el volcado de ActivityManager")
+        return persisted_read_records(raw, PKG)
+
+    require(not read_grants("before"), "El APK ya tiene permisos persistidos; usá un emulador limpio")
     pkg_path = [p.split("package:", 1)[1] for p in shell("pm", "path", PKG).splitlines() if p.startswith("package:")]
     require(len(pkg_path) == 1 and pkg_path[0].endswith("/base.apk"), "Se requiere la APK QA monolítica")
     apk_sha = shell("sha256sum", pkg_path[0]).split()[0]
@@ -169,6 +172,7 @@ def run_adb(serial, fixture, out):
     remote = "/sdcard/Download/" + NAME
     require(NAME not in shell("ls", "/sdcard/Download"), "Ya existe la fixture remota")
     adb("push", fixture, remote)
+    require(shell("sha256sum", remote).split()[0] == sha(fixture), "La fixture remota no coincide con el origen")
     shell("am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + remote)
     shell("am", "start", "-W", "-n", PKG + "/com.conversor.clases.MainActivity")
     tap(lambda t, d: "Elegir video" in t)
@@ -179,10 +183,17 @@ def run_adb(serial, fixture, out):
         tap(lambda t, d: d in {"Show roots", "Mostrar raíces", "Abrir desde", "Open from"} or t in {"Recientes", "Recent"})
         tap(lambda t, d: t in {"Downloads", "Descargas"} or d in {"Downloads", "Descargas"})
     tap(match, seconds=25)
-    poll(lambda: NAME in dump(), 20, "No aparece la selección en la actividad")
-    grant = persistent_read_grant(shell("dumpsys", "uri_grants", "-a"))
-    require(grant, "No se acreditó un permiso URI persistido para la APK QA")
-    (out / "uri_grant.txt").write_text(grant + "\n", encoding="utf-8")
+    poll(lambda: selected_fixture(dump(), PKG, NAME), 20, "No aparece la selección en MainActivity")
+    try:
+        records = poll(lambda: read_grants("after"), 15, "No se acreditó permiso URI persistido de lectura")
+        require(len(records) == 1, "Permisos persistentes ambiguos en instalación nueva")
+        (out / "uri_grant.txt").write_text(records[0] + "\n", encoding="utf-8")
+    except (TimeoutError, ValueError, subprocess.SubprocessError):
+        try:
+            (out / "uri-grant-diagnostic.log").write_bytes(adb("logcat", "-d", "-t", "400"))
+        except (subprocess.SubprocessError, OSError):
+            pass
+        raise
     tap(lambda t, d: t in {"Ambos", "✓ Ambos"})
     process_match = lambda t, d: "Procesar clase" in t
     if by_text(dump(), process_match) is None:
