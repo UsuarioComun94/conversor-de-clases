@@ -2,7 +2,6 @@
 """Reconstruct frozen FLEURS from local official archives; no network or ASR."""
 import argparse
 import hashlib
-import io
 import json
 import re
 import subprocess
@@ -12,6 +11,7 @@ import unicodedata
 import wave
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
+from float_patch import decode_wav
 
 MANIFEST_SHA = '1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65'
 REFERENCE_SHA = '835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95'
@@ -59,13 +59,12 @@ def collect(rows, archives):
                 if name not in wanted:
                     continue
                 require(member.isfile() and name not in found, f'WAV ambiguo o no regular: {name}')
-                require(0 < member.size <= 2 * wanted[name]['samples'] + 65536, f'Tamano WAV inesperado: {name}')
+                require(0 < member.size <= 4 * wanted[name]['samples'] + 65536, f'Tamano WAV inesperado: {name}')
                 raw = tar.extractfile(member).read()
-                with wave.open(io.BytesIO(raw), 'rb') as w:
-                    require((w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()) == (RATE, 1, 2, wanted[name]['samples']), f'Formato/muestras incorrectos: {name}')
-                    pcm = w.readframes(w.getnframes())
-                require(len(pcm) == 2 * wanted[name]['samples'], f'WAV truncado: {name}')
-                found[name] = (pcm, hashlib.sha256(raw).hexdigest(), archive.name)
+                require(len(raw) == member.size, f'WAV truncado: {name}')
+                pcm, codec = decode_wav(raw, wanted[name]['samples'], name)
+                require(len(pcm) == 2 * wanted[name]['samples'], f'PCM truncado: {name}')
+                found[name] = (pcm, hashlib.sha256(raw).hexdigest(), archive.name, codec)
     require(set(found) == set(wanted), 'Faltan WAV: ' + ', '.join(sorted(set(wanted) - set(found))))
     return found
 
@@ -88,7 +87,7 @@ def rebuild(manifest, reference, archives, output):
                     w.writeframes(b'\0' * (2 * GAP))
                 w.writeframes(found[r['name']][0])
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-n', '-f', 'lavfi', '-i', 'color=c=black:s=320x240:r=25', '-i', str(wav), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'mpeg4', '-c:a', 'aac', '-ar', str(RATE), '-ac', '1', '-shortest', str(mp4)], check=True)
-        report = {'status': 'RECONSTRUCTED_NOT_ANDROID_VERIFIED', 'manifest_sha256': MANIFEST_SHA, 'reference_sha256': REFERENCE_SHA, 'archives': [{'name': a.name, 'sha256': sha(a)} for a in archives], 'segments': [{'name': r['name'], 'sha256': found[r['name']][1], 'archive': found[r['name']][2]} for r in rows], 'wav_sha256': sha(wav), 'mp4_sha256': sha(mp4), 'ffmpeg': subprocess.check_output(['ffmpeg', '-version'], text=True).splitlines()[0]}
+        report = {'status': 'RECONSTRUCTED_NOT_ANDROID_VERIFIED', 'manifest_sha256': MANIFEST_SHA, 'reference_sha256': REFERENCE_SHA, 'archives': [{'name': a.name, 'sha256': sha(a)} for a in archives], 'segments': [{'name': r['name'], 'sha256': found[r['name']][1], 'archive': found[r['name']][2], 'source_codec': found[r['name']][3]} for r in rows], 'pcm_policy': 'Float32 finite [-1,1] to PCM16 round(x*32768), saturate +1; PCM16 unchanged; no resampling', 'wav_sha256': sha(wav), 'mp4_sha256': sha(mp4), 'ffmpeg': subprocess.check_output(['ffmpeg', '-version'], text=True).splitlines()[0]}
         report['matches_historical_reconstruction'] = report['mp4_sha256'] == HISTORICAL_MP4_SHA
         (stage / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         stage.rename(output)
