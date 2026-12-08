@@ -80,13 +80,14 @@ def duration(audio, container):
     require(math.isfinite(s) and s > 0, "Duración inválida")
     return s
 
-def verify(fixture, out):
+def verify(fixture, out, *, synthetic=True):
     source, video, sf = media(fixture)
     require(len(source) == len(video) == 1 and source[0]["codec_name"] == "aac", "Entrada no es el MP4 AAC esperado")
     files = {"txt": out / "transcription_partial.txt", "m4a": out / "audio_result.m4a", "segments": out / "qa_segmentos.jsonl"}
     transcript = files["txt"].read_text(encoding="utf-8")
-    require("\ufffd" not in transcript and not re.search(r"(?:<[^<>\n]+>|\[unk(?:nown)?\])", transcript, re.I), "TXT contiene caracteres reemplazados o tokens internos")
-    require(normalize(transcript) == normalize(PHRASE), "El TXT no coincide con la referencia sintética normalizada")
+    if synthetic:
+        require("\ufffd" not in transcript and not re.search(r"(?:<[^<>\n]+>|\[unk(?:nown)?\])", transcript, re.I), "TXT contiene caracteres reemplazados o tokens internos")
+        require(normalize(transcript) == normalize(PHRASE), "El TXT no coincide con la referencia sintética normalizada")
     audio, output_video, of = media(files["m4a"])
     require(len(audio) == 1 and not output_video and audio[0]["codec_name"] == "aac" and "m4a" in of["format_name"].split(","), "La salida no es M4A AAC de solo audio")
     require(audio[0]["sample_rate"] == source[0]["sample_rate"] and audio[0]["channels"] == source[0]["channels"], "La pista extraída cambió tasa o canales")
@@ -105,7 +106,11 @@ def verify(fixture, out):
         require(isinstance(row["text"], str), "Bloque sin texto válido")
         previous = end
     require(abs(previous / 1000 - expected) <= .15, "La cobertura de bloques no coincide con la pista de audio")
-    require(normalize(" ".join(r["text"] for r in rows)) == normalize(transcript), "No coincide el TXT con los bloques")
+    if synthetic:
+        compare = normalize
+    else:
+        from benchmark import tokens as compare
+    require(compare(" ".join(r["text"] for r in rows)) == compare(transcript), "No coincide el TXT con los bloques")
     return {"inputSha256": sha(fixture), "outputs": {k: sha(p) for k, p in files.items()}, "blocks": len(rows),
             "sourceAudioSeconds": expected, "outputAudioSeconds": actual, "transcript": transcript.strip()}
 
@@ -119,22 +124,23 @@ def by_text(xml, match):
             return (coords[0] + coords[2]) // 2, (coords[1] + coords[3]) // 2
     return None
 
-def poll(step, seconds, description):
+def poll(step, seconds, description, interval=.8):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         value = step()
         if value:
             return value
-        time.sleep(.8)
+        time.sleep(interval)
     raise TimeoutError(description)
 
 def persistent_read_grant(dump):
     records = persisted_read_records(dump, PKG)
     return records[0] if records else None
 
-def run_adb(serial, fixture, out):
+def run_adb(serial, fixture, out, *, benchmark_mode=False):
     out.mkdir(parents=True, exist_ok=False)
-    require(fixture.is_file() and fixture.name == NAME, f"Se requiere {NAME}")
+    name = "Conversor_QA_FLEURS.mp4" if benchmark_mode else NAME
+    require(fixture.is_file() and fixture.name == name, f"Se requiere {name}")
     def adb(*args, timeout=30):
         return call("adb", "-s", serial, *args, timeout=timeout)
     def shell(*args):
@@ -170,8 +176,8 @@ def run_adb(serial, fixture, out):
     apk_sha = shell("sha256sum", pkg_path[0]).split()[0]
     require(bool(re.fullmatch("[a-f0-9]{64}", apk_sha)), "No fue posible verificar el hash de la APK")
     shell("pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    remote = "/sdcard/Download/" + NAME
-    require(NAME not in shell("ls", "/sdcard/Download"), "Ya existe la fixture remota")
+    remote = "/sdcard/Download/" + name
+    require(name not in shell("ls", "/sdcard/Download"), "Ya existe la fixture remota")
     adb("push", fixture, remote)
     require(shell("sha256sum", remote).split()[0] == sha(fixture), "La fixture remota no coincide con el origen")
     shell("am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + remote)
@@ -179,12 +185,12 @@ def run_adb(serial, fixture, out):
     tap(lambda t, d: "Elegir video" in t)
     # Algunos perfiles abren en Recientes: primero intentar archivo visible;
     # si no está, navegar al proveedor Descargas desde el menú de DocumentsUI.
-    match = lambda t, d: t == NAME or d == NAME
+    match = lambda t, d: t == name or d == name
     if by_text(dump(), match) is None:
         tap(lambda t, d: d in {"Show roots", "Mostrar raíces", "Abrir desde", "Open from"} or t in {"Recientes", "Recent"})
         tap(lambda t, d: t in {"Downloads", "Descargas"} or d in {"Downloads", "Descargas"})
     tap(match, seconds=25)
-    poll(lambda: selected_fixture(dump(), PKG, NAME), 20, "No aparece la selección en MainActivity")
+    poll(lambda: selected_fixture(dump(), PKG, name), 20, "No aparece la selección en MainActivity")
     try:
         records = poll(lambda: read_grants("after"), 15, "No se acreditó permiso URI persistido de lectura")
         require(len(records) == 1, "Permisos persistentes ambiguos en instalación nueva")
@@ -229,7 +235,7 @@ def run_adb(serial, fixture, out):
             time.sleep(.6)
         return False
     try:
-        poll(ready, 270, "No aparecieron ambas salidas")
+        poll(ready, 1200 if benchmark_mode else 270, "No aparecieron ambas salidas", interval=4 if benchmark_mode else .8)
     finally:
         try:
             (out / "service.log").write_bytes(adb("logcat", "-d", "-s", "ConversorClases:I"))
@@ -238,10 +244,13 @@ def run_adb(serial, fixture, out):
     for name in ("transcription_partial.txt", "audio_result.m4a", "qa_segmentos.jsonl"):
         (out / name).write_bytes(capture("files/" + name))
     require("TRANSCRIPCION_FIN" in (out / "service.log").read_text(encoding="utf-8"), "Falta cierre del servicio en log")
-    result = verify(fixture, out)
-    result.update({"case": "M1.1", "deviceSerial": serial, "api": 35, "apkSha256": apk_sha, "route": "DocumentsUI → MainActivity → M4A + TranscriptionService → TXT"})
-    (out / "m11-pass.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("M11_PIPELINE_PASS")
+    result = verify(fixture, out, synthetic=not benchmark_mode)
+    result.update({"case": "QA01" if benchmark_mode else "M1.1", "deviceSerial": serial, "api": 35, "apkSha256": apk_sha, "route": "DocumentsUI → MainActivity → M4A + TranscriptionService → TXT"})
+    if benchmark_mode:
+        result.pop("transcript")
+    (out / ("qa01-pipeline.json" if benchmark_mode else "m11-pass.json")).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("QA01_PIPELINE_COLLECTED" if benchmark_mode else "M11_PIPELINE_PASS")
+    return result
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

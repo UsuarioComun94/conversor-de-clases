@@ -1,0 +1,197 @@
+name: QA Android - PREC03 FLEURS baseline
+on:
+  workflow_dispatch:
+    inputs:
+      quota_confirmed:
+        description: Confirmo minutos incluidos disponibles y sin cobros adicionales
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: qa-arm-translation
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    if: ${{ inputs.quota_confirmed == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v5
+      - name: Verificar host antes de descargar modelos
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Arquitectura: $(uname -m)"
+          test "$(uname -m)" = x86_64 || { echo "::error::Host no x86_64"; exit 1; }
+          ls -l /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
+          test -c /dev/kvm || { echo "::error::KVM no es dispositivo de caracteres"; exit 1; }
+          df -h . "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+      - name: Reservar espacio antes de compilar
+        run: bash qa/remote/reserve-space.sh prebuild
+      - name: Verificar herramientas QA host
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq espeak-ng ffmpeg
+          fi
+          python3 -m unittest discover -s qa/local -p 'test_*.py' -v
+      - name: Preparar y validar corpus congelado antes de compilar
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/fleurs"
+          mkdir -p "$work"
+          base=https://huggingface.co/datasets/google/fleurs/resolve/main/data/es_419
+          curl -fsSL --retry 3 --connect-timeout 20 --max-time 300 "$base/dev.tsv" -o "$work/dev.tsv"
+          curl -fsSL --retry 3 --connect-timeout 20 --max-time 600 "$base/audio/dev.tar.gz" -o "$work/dev.tar.gz"
+          echo "94f0f3d9fd89c0496385bf0991f2565410cc489a73dd18cafa0ee0177dc5c815  $work/dev.tar.gz" | sha256sum -c -
+          python3 qa/local/fleurs_reference.py "$work/dev.tsv" "$work/refs"
+          python3 qa/local/rebuild_fleurs.py "$work/refs/segmentos_fleurs.json" "$work/refs/referencia_es.txt" "$work/reconstructed" "$work/dev.tar.gz"
+          mkdir -p "$RUNNER_TEMP/qa01-corpus-evidence"
+          cp "$work/reconstructed/manifest.json" "$RUNNER_TEMP/qa01-corpus-evidence/reconstruction.json"
+          sha256sum "$work/reconstructed/fleurs.wav" "$work/reconstructed/fleurs.mp4"
+          python3 - "$work/reconstructed/manifest.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          expected = json.loads(Path("qa/evidence/PREC03_FLEURS_DEV_20261208.json").read_text())
+          got = json.loads(Path(sys.argv[1]).read_text())
+          for k in ("manifest_sha256", "reference_sha256", "segments", "wav_sha256", "mp4_sha256"):
+              if got[k] != expected[k]:
+                  raise SystemExit(f"BLOCKED_CORPUS_HASH: {k}; FFmpeg={got['ffmpeg']}. No se ejecuta Android sobre otro corpus.")
+          PY
+          echo "ae74dc1b4a2c01c7ebdf47adc1fd363e636138bca3285de0840f2e000bd6c048  $work/reconstructed/fleurs.mp4" | sha256sum -c -
+          echo "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12  $work/reconstructed/fleurs.wav" | sha256sum -c -
+          ffmpeg -nostdin -v error -xerror -i "$work/reconstructed/fleurs.mp4" -f null -
+          cp "$work/reconstructed/fleurs.mp4" "$work/Conversor_QA_FLEURS.mp4"
+          echo "CORPUS_FROZEN_VERIFIED"
+      - name: Preparar APK con dependencias fijadas
+        run: bash qa/remote/prepare-smoke.sh pipeline
+      - name: Liberar temporales de compilacion y preservar APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h .
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          git diff --exit-code HEAD -- app/src/main
+          test -z "$(git ls-files app/src/main/assets/models/parakeet_ultra app/build/intermediates app/build/tmp app/build/kotlin)" || { echo "::error::Hay archivos rastreados en rutas temporales"; exit 1; }
+          rm -rf app/build/intermediates app/build/tmp app/build/kotlin app/src/main/assets/models/parakeet_ultra
+          df -h .
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - name: Ejecutar ruta real DocumentsUI y MainActivity
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Fallo en linea $LINENO (codigo $rc): $BASH_COMMAND"; exit "$rc"' ERR
+          echo "FASE: comprobacion del host"
+          test "$(uname -m)" = x86_64
+          test -c /dev/kvm || { echo "::error::KVM ausente"; exit 1; }
+          sudo chmod a+rw /dev/kvm
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          manager=$(command -v sdkmanager || true)
+          if [[ -z "$manager" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
+          fi
+          test -x "$manager" || { echo "::error::sdkmanager ausente o no ejecutable: $manager"; exit 1; }
+          echo "SDK: $sdk; sdkmanager: $manager"
+          avdmanager="$(dirname "$manager")/avdmanager"
+          test -x "$avdmanager" || { echo "::error::avdmanager ausente o no ejecutable: $avdmanager"; exit 1; }
+          df -h . "$sdk"
+          for dir in . "$sdk"; do
+            free_kib=$(df -Pk "$dir" | awk 'NR==2 {print $4}')
+            echo "Libre en $dir: $free_kib KiB"
+            if [[ ! "$free_kib" =~ ^[0-9]+$ ]] || (( free_kib < 8 * 1024 * 1024 )); then
+              echo "::error::Espacio libre insuficiente en $dir; minimo 8 GiB antes del AVD"
+              exit 1
+            fi
+          done
+          echo "FASE: instalacion de imagen Android"
+          image='system-images;android-35;google_apis;x86_64'
+          "$manager" --sdk_root="$sdk" "emulator" "platform-tools" "$image"
+          "$sdk/emulator/emulator" -accel-check
+          unset ANDROID_SDK_HOME
+          export ANDROID_USER_HOME="$RUNNER_TEMP/qa-android-home"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' > "$RUNNER_TEMP/avd-answer.txt"
+          "$avdmanager" create avd --force --name qa_arm_bridge --package "$image" --path "$ANDROID_AVD_HOME/qa_arm_bridge.avd" < "$RUNNER_TEMP/avd-answer.txt"
+          "$avdmanager" list avd
+          ls -la "$ANDROID_AVD_HOME"
+          test -s "$ANDROID_AVD_HOME/qa_arm_bridge.ini" || { echo "::error::AVD ini no generado"; exit 1; }
+          test -s "$ANDROID_AVD_HOME/qa_arm_bridge.avd/config.ini" || { echo "::error::AVD config no generado"; exit 1; }
+          "$sdk/emulator/emulator" -list-avds | grep -Fx qa_arm_bridge
+          bash qa/remote/reserve-space.sh prelaunch
+          df -h "$ANDROID_AVD_HOME"
+          avd_free=$(df -Pk "$ANDROID_AVD_HOME" | awk 'NR==2 {print $4}')
+          (( avd_free >= 10 * 1024 * 1024 )) || { echo "::error::BLOCKED_STORAGE: AVD requiere al menos 10 GiB libres antes de iniciar"; exit 1; }
+          "$sdk/emulator/emulator" -avd qa_arm_bridge -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/qa-emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'rc=$?; if (( rc != 0 )); then grep -Ei "ERROR|FATAL|PANIC|out of memory|no space" /tmp/qa-emulator.log | tail -40 || true; fi; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          adb="$sdk/platform-tools/adb"
+          "$adb" start-server
+          for i in $(seq 1 90); do
+            kill -0 "$emulator_pid" || { echo "::error::El emulador terminó antes del arranque"; exit 1; }
+            if timeout 2 "$adb" get-state 2>/dev/null | grep -qx device; then break; fi
+            sleep 2
+          done
+          test "$(timeout 5 "$adb" get-state)" = device
+          for i in $(seq 1 60); do
+            if [[ "$(timeout 10 "$adb" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            kill -0 "$emulator_pid"
+            sleep 3
+          done
+          test "$(timeout 10 "$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1
+          api=$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')
+          abi=$("$adb" shell getprop ro.product.cpu.abilist | tr -d '\r')
+          bridge=$("$adb" shell getprop ro.dalvik.vm.native.bridge | tr -d '\r')
+          echo "API=$api ABI=$abi BRIDGE=$bridge"
+          "$adb" shell df -h /data
+          if [[ "$api" != 35 || ",$abi," != *,arm64-v8a,* || -z "$bridge" || "$bridge" == 0 ]]; then
+            echo "::error::Traduccion ARM64 no acreditada por propiedades"
+            exit 1
+          fi
+          echo "ANDROID_READY: API and ARM64 bridge verified"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          echo "FASE: instalacion APK"
+          "$adb" install "$apk"
+          "$adb" shell svc wifi disable
+          "$adb" shell svc data disable
+          "$adb" shell input keyevent KEYCODE_WAKEUP
+          "$adb" shell wm dismiss-keyguard
+          "$adb" shell settings put system accelerometer_rotation 0
+          "$adb" shell settings put system user_rotation 0
+          "$adb" shell settings put global window_animation_scale 0
+          "$adb" shell settings put global transition_animation_scale 0
+          "$adb" shell settings put global animator_duration_scale 0
+          export PATH="$sdk/platform-tools:$PATH"
+          serial=$("$adb" get-serialno | tr -d '\r')
+          test -n "$serial"
+          python3 qa/local/fleurs_gate.py "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/fleurs/refs/referencia_es.txt" "$RUNNER_TEMP/qa01-evidence" --serial "$serial" --apk "$apk"
+          echo "QA01_NUMERIC_PASS_PENDING_HUMAN_REVIEW" >> "$GITHUB_STEP_SUMMARY"
+      - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa01-evidence
+          path: |
+            ${{ runner.temp }}/qa01-corpus-evidence/reconstruction.json
+            ${{ runner.temp }}/qa01-evidence/qa01-score.json
+            ${{ runner.temp }}/qa01-evidence/qa01-pipeline.json
+            ${{ runner.temp }}/qa01-evidence/transcription_partial.txt
+            ${{ runner.temp }}/qa01-evidence/qa_segmentos.jsonl
+            ${{ runner.temp }}/qa01-evidence/service.log
+          if-no-files-found: ignore
+          retention-days: 3

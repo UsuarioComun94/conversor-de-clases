@@ -166,5 +166,13 @@
       "ffmpeg_full_decode_exit": 0
     },
     "limitations": "Hashes and decode confirmed in user-provided output; binaries not independently inspected in assistant environment; Android and WER not evaluated"
+  },
+  "reference_validation": {
+    "status": "PASS_REPORTED_BY_USER_LINUX_MINT",
+    "source": "Official es_419 dev.tsv; user console 2026-12-08",
+    "manifest_sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65",
+    "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+    "segments": 20,
+    "cmp_originals": "PASS"
   }
 }

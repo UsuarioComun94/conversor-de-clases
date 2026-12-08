@@ -79,3 +79,6 @@ Reconstrucción desde FLEURS es_419 dev (20 WAV Float32 auténticos, archivo ofi
 
 ## Validación multimedia PREC03 — 2026-12-08
 Usuario confirmó ambos SHA256 y decodificación FFmpeg completa sin errores. Audio 215.58 s, 16 kHz mono; WAV PCM16, MP4 AAC. [Evidencia](../qa/evidence/PREC03_FLEURS_DEV_20261208.json). Corpus listo como entrada congelada; QA01 pendiente. Se preparó recuperador de referencias desde TSV oficial con prueba local simulada y exigencia de hashes originales; pendiente TSV oficial y gate Android de precisión. No se afirma todavía WER ni equivalencia con reconstrucción histórica.
+
+## Referencias FLEURS recuperables y benchmark Android candidato
+El usuario confirmó REFERENCE_MATCH y cmp exacto con dev.tsv oficial. Se prepara workflow independiente `qa-fleurs-baseline.yml` con bloqueo ante cualquier SHA distinto del corpus congelado antes de compilar. PREC03: corpus listo, benchmark remoto candidato pendiente de prueba; conserva aceptación WER <=5%, D<=4/449 y revisión humana. No comparar WER histórico como medición de la misma entrada. No se modifica motor ni se autoriza un nuevo coste.
