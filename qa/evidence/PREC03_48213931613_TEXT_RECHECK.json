@@ -1,0 +1,85 @@
+{
+  "status": "INDEPENDENT_TEXT_METRICS_CONFIRMED_AUDIO_REVIEW_PENDING",
+  "run_id": 48213931613,
+  "job_id": 147996830926,
+  "tested_commit": "cac996935ddbdeae38f29e5cb79933d86050c8de",
+  "artifact_id": 16242971518,
+  "artifact_sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+  "zip_crc": "PASS",
+  "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+  "hypothesis_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+  "segments_sha256": "bb74a7ea4c027d230c8d87a61d9ec8bf775b13925ae7b8f4563bf0e5e08b66e1",
+  "method": "Independent Python dynamic programming, NFC casefold Unicode alphanumeric tokens; same tie break fewer deletions then insertions; CER standard character DP",
+  "reference_words": 449,
+  "hypothesis_words": 449,
+  "S": 9,
+  "D": 2,
+  "I": 2,
+  "wer_pct": 2.895323,
+  "reference_characters": 2624,
+  "character_edits": 33,
+  "cer_pct": 1.257622,
+  "block_text_matches_hypothesis": true,
+  "blocks": [
+    {
+      "block": 1,
+      "start_ms": 0,
+      "end_ms": 25500,
+      "words": 46
+    },
+    {
+      "block": 2,
+      "start_ms": 25500,
+      "end_ms": 51700,
+      "words": 61
+    },
+    {
+      "block": 3,
+      "start_ms": 51700,
+      "end_ms": 76000,
+      "words": 49
+    },
+    {
+      "block": 4,
+      "start_ms": 76000,
+      "end_ms": 103900,
+      "words": 71
+    },
+    {
+      "block": 5,
+      "start_ms": 103900,
+      "end_ms": 131000,
+      "words": 52
+    },
+    {
+      "block": 6,
+      "start_ms": 131000,
+      "end_ms": 158900,
+      "words": 62
+    },
+    {
+      "block": 7,
+      "start_ms": 158900,
+      "end_ms": 186100,
+      "words": 44
+    },
+    {
+      "block": 8,
+      "start_ms": 186100,
+      "end_ms": 214000,
+      "words": 64
+    },
+    {
+      "block": 9,
+      "start_ms": 214000,
+      "end_ms": 215616,
+      "words": 0
+    }
+  ],
+  "review_observations": [
+    "Minimum edit alignment has nine substitutions, two insertions at the same reference position, two deletions. Final two reference tokens align as one substitution plus one deletion. This does not establish acoustic cause.",
+    "Last 1616 ms block empty; inspect PCM, last spoken token and padding before changing segmentation.",
+    "No MP4 or M4A bytes in artifact: cannot audit actual PCM, confirm acoustic integrity or certify physical device."
+  ],
+  "formal_QA": "NUMERICO APROBADO - REVISION HUMANA PENDIENTE"
+}
