@@ -7,7 +7,7 @@ from pathlib import Path
 import benchmark
 import media_gate
 
-MP4_SHA = "ae74dc1b4a2c01c7ebdf47adc1fd363e636138bca3285de0840f2e000bd6c048"
+MP4_SHA = "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3"
 REF_SHA = "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95"
 WAV_SHA = "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12"
 
@@ -29,6 +29,7 @@ def evaluate(fixture, reference, out, serial, apk):
                  "apk_sha256": apk_sha, "hypothesis_sha256": sha(hypothesis),
                  "scorer_sha256": sha(Path(benchmark.__file__)),
                  "normalization": "casefold-NFC-unicode-alphanumeric; no replacements",
+                 "baseline_variant": "FLEURS_DEV_CI_48202312490",
                  "pipeline": pipeline, "data_source": "Google FLEURS es_419 dev, CC BY 4.0",
                  "source_url": "https://huggingface.co/datasets/google/fleurs",
                  "status": "NUMERIC_PASS_PENDING_HUMAN_REVIEW" if data["numeric_thresholds_pass"] else "NUMERIC_FAIL"})

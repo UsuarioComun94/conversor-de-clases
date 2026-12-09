@@ -82,3 +82,6 @@ Usuario confirmó ambos SHA256 y decodificación FFmpeg completa sin errores. Au
 
 ## Referencias FLEURS recuperables y benchmark Android candidato
 El usuario confirmó REFERENCE_MATCH y cmp exacto con dev.tsv oficial. Se prepara workflow independiente `qa-fleurs-baseline.yml` con bloqueo ante cualquier SHA distinto del corpus congelado antes de compilar. PREC03: corpus listo, benchmark remoto candidato pendiente de prueba; conserva aceptación WER <=5%, D<=4/449 y revisión humana. No comparar WER histórico como medición de la misma entrada. No se modifica motor ni se autoriza un nuevo coste.
+
+## Resultado del primer benchmark remoto PREC03
+25/25 pruebas host aprobadas, 20 WAV y referencia/PCM idénticos a Mint. Run 48202312490 detenido por diferencia de MP4 antes de compilar. Se preserva variante Mint y se congela la variante CI observada antes del primer ASR como nuevo candidato remoto; se exige SHA exacto, sin cambiar umbrales. No hay WER Android real ni PASS QA01. Repetibilidad de la variante CI pendiente.

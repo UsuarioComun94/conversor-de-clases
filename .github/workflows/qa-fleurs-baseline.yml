@@ -67,11 +67,13 @@ jobs:
           from pathlib import Path
           expected = json.loads(Path("qa/evidence/PREC03_FLEURS_DEV_20261208.json").read_text())
           got = json.loads(Path(sys.argv[1]).read_text())
-          for k in ("manifest_sha256", "reference_sha256", "segments", "wav_sha256", "mp4_sha256"):
+          for k in ("manifest_sha256", "reference_sha256", "segments", "wav_sha256"):
               if got[k] != expected[k]:
                   raise SystemExit(f"BLOCKED_CORPUS_HASH: {k}; FFmpeg={got['ffmpeg']}. No se ejecuta Android sobre otro corpus.")
+          if got["mp4_sha256"] != expected["remote_baseline"]["mp4_sha256"]:
+              raise SystemExit(f"BLOCKED_CORPUS_HASH: mp4_sha256 remoto; FFmpeg={got['ffmpeg']}. No se acepta una variante nueva.")
           PY
-          echo "ae74dc1b4a2c01c7ebdf47adc1fd363e636138bca3285de0840f2e000bd6c048  $work/reconstructed/fleurs.mp4" | sha256sum -c -
+          echo "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3  $work/reconstructed/fleurs.mp4" | sha256sum -c -
           echo "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12  $work/reconstructed/fleurs.wav" | sha256sum -c -
           ffmpeg -nostdin -v error -xerror -i "$work/reconstructed/fleurs.mp4" -f null -
           cp "$work/reconstructed/fleurs.mp4" "$work/Conversor_QA_FLEURS.mp4"

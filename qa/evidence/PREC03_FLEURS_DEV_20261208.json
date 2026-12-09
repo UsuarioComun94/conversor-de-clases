@@ -174,5 +174,34 @@
     "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
     "segments": 20,
     "cmp_originals": "PASS"
+  },
+  "remote_baseline": {
+    "status": "FROZEN_CANDIDATE_BEFORE_ASR",
+    "run_id": 48202312490,
+    "job_id": 147957478965,
+    "commit": "ed1ce7d3929c2e01e82564f925f722e8e9b04479",
+    "artifact_id": 16236612313,
+    "artifact_bytes": 1793,
+    "artifact_sha256": "a3b941c6f5fc9c70405d085292c518836e0bfc842b303205cd170d1bc64e91da",
+    "artifact_crc_verified": true,
+    "host_tests": {
+      "passed": 25,
+      "total": 25,
+      "seconds": 3.086
+    },
+    "original_blocker": "BLOCKED_CORPUS_HASH: mp4_sha256",
+    "mp4_sha256": "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3",
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "wav_sha256": "4503cf978109d3263c48147f614e0a94d5d24a49a985bc3208d8dcb4d700df12",
+    "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+    "manifest_sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65",
+    "match_fields": [
+      "manifest_sha256",
+      "reference_sha256",
+      "segments",
+      "wav_sha256"
+    ],
+    "source": "GitHub Actions reconstruction.json and job log; artifact ZIP independently verified, MP4 bytes not supplied",
+    "limitations": "No Android execution or actual WER. Cause of encoding difference and repeatability of remote MP4 not proven. Preserve Mint MP4 and remote MP4 as distinct variants. Require exact remote hash in future paired comparisons; never silently accept different encodings."
   }
 }
