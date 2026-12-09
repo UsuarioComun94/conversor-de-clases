@@ -1,0 +1,104 @@
+{
+  "status": "LOG_SAMPLE_ACCOUNTING_ONLY",
+  "artifact_sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+  "manifest_sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65",
+  "log_sha256": "b73959f3a98ab3d0d389b0ec3a1ff8c35499b45c40242376e133237790981f36",
+  "input_sha256": "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3",
+  "apk_sha256": "d7044eefb34a70236b86c4f0f097e97778e200b74303a5449031c58d9d6567e1",
+  "rate": 16000,
+  "source_samples": 3449280,
+  "delivered_samples": 3449856,
+  "delta_samples": 576,
+  "delta_ms": 36,
+  "block_elapsed_ms": 539802,
+  "blocks": [
+    {
+      "block": 1,
+      "samples": 408000,
+      "start_ms": 0,
+      "end_ms": 25500,
+      "elapsed_ms": 64278,
+      "empty": false
+    },
+    {
+      "block": 2,
+      "samples": 419200,
+      "start_ms": 25500,
+      "end_ms": 51700,
+      "elapsed_ms": 65578,
+      "empty": false
+    },
+    {
+      "block": 3,
+      "samples": 388800,
+      "start_ms": 51700,
+      "end_ms": 76000,
+      "elapsed_ms": 59556,
+      "empty": false
+    },
+    {
+      "block": 4,
+      "samples": 446400,
+      "start_ms": 76000,
+      "end_ms": 103900,
+      "elapsed_ms": 71251,
+      "empty": false
+    },
+    {
+      "block": 5,
+      "samples": 433600,
+      "start_ms": 103900,
+      "end_ms": 131000,
+      "elapsed_ms": 67689,
+      "empty": false
+    },
+    {
+      "block": 6,
+      "samples": 446400,
+      "start_ms": 131000,
+      "end_ms": 158900,
+      "elapsed_ms": 69519,
+      "empty": false
+    },
+    {
+      "block": 7,
+      "samples": 435200,
+      "start_ms": 158900,
+      "end_ms": 186100,
+      "elapsed_ms": 67831,
+      "empty": false
+    },
+    {
+      "block": 8,
+      "samples": 446400,
+      "start_ms": 186100,
+      "end_ms": 214000,
+      "elapsed_ms": 70510,
+      "empty": false
+    },
+    {
+      "block": 9,
+      "samples": 25856,
+      "start_ms": 214000,
+      "end_ms": 215616,
+      "elapsed_ms": 3590,
+      "empty": true
+    }
+  ],
+  "final_reference_id": "1564",
+  "final_reference_start_ms": 202860,
+  "final_reference_end_ms": 215580,
+  "limitations": [
+    "No PCM samples, PTS, amplitude or waveform in artifact",
+    "Assumes verified baseline overlap=0 and no final padding for this input",
+    "Does not prove acoustic equivalence or physical performance"
+  ],
+  "tests": {
+    "passed": 8,
+    "total": 8,
+    "seconds": 0.006,
+    "source_blob": "d6e8d14d814263fef0a81964a7f2acae71fecdff",
+    "test_blob": "124cd469033c4bbd4c89d3a774b270de80099900",
+    "local_report_sha256": "cf56a08c6a8592605d59be149a9d221436e690b4627ff60494c6ccf5507cf983"
+  }
+}
