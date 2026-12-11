@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-11",
+  "status": "HOST_POLICY_PASS_ANDROID_INTEGRATION_UNTESTED",
+  "base_commit": "5080a07a3e3904fda49a06c3e702ca4f5fc5061b",
+  "environment": "kotlinc-jvm 1.9.0; OpenJDK 21.0.12.1",
+  "source_blob": "cdf13e1108a71db6e3b46ec9971bfb1ba9743c2d",
+  "test_blob": "093ff49f7c20d3f0c102478181e2b330d8ef7f27",
+  "source_sha256": "a85054f3fc78310457c46fbb60ee4fd0aad90673ca0d6713d942c223db1818e4",
+  "test_sha256": "cb1a214e6952cbb4d8fdd7b17d47dfcaafdcfe54ff289131e168f90b2b7062c3",
+  "result_sha256": "3d2482462e902ad326b4c4fe757dcbe19032b938ada2c9088a865d898a3d4e23",
+  "checks_passed": 16,
+  "exit_code": 0,
+  "baseline_artifact_sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+  "baseline_hypothesis_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+  "baseline_unchanged": true,
+  "limits": [
+    "Known listed markers only; unrecognized tags remain visible for review, no blanket removal",
+    "No fabricated lexical replacement: explicit [incierto] is counted by unchanged scorer",
+    "Raw segment text retained only in existing debug audit; do not publish private logs",
+    "Service patch reviewed but not compiled or executed on Android",
+    "No QA05 formal PASS, no WER improvement asserted"
+  ]
+}
