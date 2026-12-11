@@ -1,0 +1,60 @@
+{
+  "status": "SYNTHETIC_FIXTURES_HOST_VERIFIED_ONLY",
+  "rate": 16000,
+  "duration_seconds": 34.0,
+  "speech_samples": 88572,
+  "engine": "eSpeak text-to-speech: 1.48.15  16.Apr.15  Data at: /usr/lib/x86_64-linux-gnu/espeak-data",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "cases": [
+    {
+      "case": "silence",
+      "wav": "silence.wav",
+      "wav_sha256": "931a73a976b676a317703683a395d62e612c68ca5f9420a038d8b76c2d0a1f39",
+      "mp4": "silence.mp4",
+      "mp4_sha256": "93bf7223c16e1e5a02affd5ec7af7508ab91a42664137005aa4b451f02c47d6c",
+      "pcm_samples": 544000,
+      "reference": "",
+      "voice_starts_samples": []
+    },
+    {
+      "case": "noise",
+      "wav": "noise.wav",
+      "wav_sha256": "d8482ec6398d0dbcbb1cf9049445ce8a23033368988dc22dae6edea265215ea6",
+      "mp4": "noise.mp4",
+      "mp4_sha256": "2b928a8f6837831e2be92b248c3d277631b697c966538da0859ae0a8afe15d90",
+      "pcm_samples": 544000,
+      "reference": "",
+      "voice_starts_samples": []
+    },
+    {
+      "case": "boundary",
+      "wav": "boundary.wav",
+      "wav_sha256": "e95986addee1217e0c1732d82eb6fd9a2bf386c31d6f29b79005d8f5890c3a64",
+      "mp4": "boundary.mp4",
+      "mp4_sha256": "03603f83a299630154af5c9b6bcfc6993bacb9f76d4f4e4c07b5259006434ea3",
+      "pcm_samples": 544000,
+      "reference": "Muy bien. Muy bien. No, no. La acción continúa.",
+      "voice_starts_samples": [
+        432000
+      ]
+    },
+    {
+      "case": "repetition",
+      "wav": "repetition.wav",
+      "wav_sha256": "6b2f130fed8bc58f44ed8363453f5793f9131ac4be66e822e8a6e99469d6ad30",
+      "mp4": "repetition.mp4",
+      "mp4_sha256": "c2e4862a7f00ff8aa38f69cd4f0104b1cfeedbc383344e0adee199e75a9ba627",
+      "pcm_samples": 544000,
+      "reference": "Muy bien. Muy bien. No, no. La acción continúa. Muy bien. Muy bien. No, no. La acción continúa.",
+      "voice_starts_samples": [
+        16000,
+        320000
+      ]
+    }
+  ],
+  "limits": [
+    "Synthetic voice and deterministic noise only; no inference performed.",
+    "Nominal 28 s crossing refers to placement of generated waveform, not actual word timestamps or selected Android cut.",
+    "No speech expected in silence/noise; check actual output manually; empty reference has no defined WER."
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "status": "TEXT_ALIGNMENT_ONLY",
+  "artifact_sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+  "manifest_sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65",
+  "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+  "hypothesis_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+  "reference_words": 449,
+  "hypothesis_words": 449,
+  "S": 9,
+  "D": 2,
+  "I": 2,
+  "WER_pct": 2.895323,
+  "segments_with_matches": 20,
+  "fully_deleted_segments": 0,
+  "segments": [
+    {
+      "id": "1635",
+      "reference_words": 31,
+      "matches": 30,
+      "S": 1,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1551",
+      "reference_words": 15,
+      "matches": 15,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1569",
+      "reference_words": 26,
+      "matches": 26,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1565",
+      "reference_words": 35,
+      "matches": 34,
+      "S": 1,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1570",
+      "reference_words": 11,
+      "matches": 11,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1562",
+      "reference_words": 23,
+      "matches": 23,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1573",
+      "reference_words": 30,
+      "matches": 30,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1633",
+      "reference_words": 27,
+      "matches": 26,
+      "S": 0,
+      "D": 1,
+      "I": 2,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1595",
+      "reference_words": 28,
+      "matches": 28,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1653",
+      "reference_words": 30,
+      "matches": 29,
+      "S": 1,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1571",
+      "reference_words": 22,
+      "matches": 22,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1590",
+      "reference_words": 25,
+      "matches": 23,
+      "S": 2,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1627",
+      "reference_words": 22,
+      "matches": 22,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1587",
+      "reference_words": 15,
+      "matches": 15,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1578",
+      "reference_words": 12,
+      "matches": 10,
+      "S": 2,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1652",
+      "reference_words": 9,
+      "matches": 9,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1613",
+      "reference_words": 32,
+      "matches": 32,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1515",
+      "reference_words": 9,
+      "matches": 8,
+      "S": 1,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1552",
+      "reference_words": 17,
+      "matches": 17,
+      "S": 0,
+      "D": 0,
+      "I": 0,
+      "all_reference_words_deleted": false
+    },
+    {
+      "id": "1564",
+      "reference_words": 30,
+      "matches": 28,
+      "S": 1,
+      "D": 1,
+      "I": 0,
+      "all_reference_words_deleted": false
+    }
+  ],
+  "limitations": [
+    "Minimum text edit alignment is not word timing or acoustic review.",
+    "Insertions assigned to next reference token, or last token at end.",
+    "No audio in artifact; cannot certify omitted spoken phrases or semantic fidelity."
+  ]
+}
