@@ -1,0 +1,112 @@
+{
+  "status": "CANDIDATE_REJECTED_NO_REGRESSION_GATE",
+  "run_id": 48819123992,
+  "job_id": 150102848258,
+  "tested_commit": "78e7f76d3e9027eec11f11ad3a4a8460525c03ac",
+  "artifact_id": 16544853226,
+  "artifact_sha256": "196fb3553667ed40ff7cb2cf2f10d52471df34d17b6bbb08e08c31c692faebc4",
+  "artifact_bytes": 8145,
+  "zip_crc_verified": true,
+  "baseline_run": 48213931613,
+  "baseline_artifact_id": 16242971518,
+  "baseline_artifact_sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+  "baseline_zip_crc_verified": true,
+  "input_sha256": "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3",
+  "reference_sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95",
+  "scorer_sha256": "1f25c7ae3c9c3b30558621734e1f9123e65754b7edba7964e4a069549b18c241",
+  "apk_sha256": "2eb8997df830d1eef700a5dd2e75e3062198041c538e1d304af2c7e20f544ac1",
+  "candidate_score_sha256": "12abcd37a2a6134c7224fa80efe01d367bd92684d7a0612a7bcd7f0738a4ec24",
+  "candidate_regression_sha256": "9b236f9169c70e1bb9c40603cee4f2b92e9f0a2cd83c90c5e244ce5803f0d7df",
+  "candidate_hypothesis_sha256": "9063895aa5033fea043191332c9b8b080037ad1bfc3cc7a8f16b4c3904a957ed",
+  "candidate_segments_sha256": "00fd0987b76a66baef934502559148c3e3499d6a6f8bdb999b80caad9db2c4f8",
+  "baseline": {
+    "words": 449,
+    "hypothesis_words": 449,
+    "S": 9,
+    "D": 2,
+    "I": 2,
+    "wer_pct": 2.895323,
+    "character_edits": 33,
+    "reference_characters": 2624,
+    "cer_pct": 1.257622,
+    "block_end_ms": [
+      25500,
+      51700,
+      76000,
+      103900,
+      131000,
+      158900,
+      186100,
+      214000,
+      215616
+    ],
+    "inference_sum_ms": 539802
+  },
+  "candidate": {
+    "words": 449,
+    "hypothesis_words": 449,
+    "S": 10,
+    "D": 2,
+    "I": 2,
+    "wer_pct": 3.11804,
+    "character_edits": 37,
+    "reference_characters": 2624,
+    "cer_pct": 1.410061,
+    "block_end_ms": [
+      24900,
+      50800,
+      76000,
+      100200,
+      125900,
+      151800,
+      176800,
+      202700,
+      215616
+    ],
+    "inference_sum_ms": 858680,
+    "raw_equals_rendered_all_blocks": true,
+    "uncertainty_count": 0,
+    "numeric_thresholds_pass": true,
+    "no_regression": false
+  },
+  "independent_verification": "Both ZIPs read in container, SHA256 and CRC match, reference file SHA256 matches. Independently recomputed word edit counts with DP tie break fewer D then I, character edit distances on normalized tokens joined by spaces; all match CI. TXT and JSONL hashes match respective pipeline records. Candidate rawText==text and uncertaintyCount==0 for every block. Inference sums parsed from actual BLOQUE_FIN log lines.",
+  "observed_text_changes": [
+    {
+      "reference": "y",
+      "baseline": "omitted",
+      "candidate": "y"
+    },
+    {
+      "reference": "NSW",
+      "baseline": "NHW",
+      "candidate": "NSW"
+    },
+    {
+      "reference": "caza",
+      "baseline": "caza",
+      "candidate": "casa"
+    },
+    {
+      "reference": "Lakkha Singh",
+      "baseline": "Laka Singh",
+      "candidate": "Lakasing"
+    },
+    {
+      "reference": "doctor",
+      "baseline": "doctor",
+      "candidate": "Dr"
+    },
+    {
+      "reference": "ese nosocomio",
+      "baseline": "xenosocomio",
+      "candidate": "cenosocomio"
+    }
+  ],
+  "limitations": [
+    "Candidate has multiple product changes; direct observation: FIR bypass at 16 kHz by design, text renderer did not alter candidate words, changed segmentation is the plausible cause but no controlled FLEURS single-variable attribution.",
+    "Emulator inference sums are not comparable physical RTF; runner load may differ.",
+    "No raw audio/PCM in artifacts; no acoustic or semantic certification. Text changes are alignment observations, not word timestamps.",
+    "FLEURS is development data, do not repeatedly select arbitrary fixed cut values on this corpus. No formal QA change."
+  ],
+  "decision": "Preserve main and rejected candidate branch. Do not relax regression guard. Investigate adaptive fallback only when original absolute-silence search fails at hard limit; retain original quiet-boundary path. Validate on diverse independent controlled signals first, then authorized real-class data; no new CI without authorization. QA02/03 and human review remain necessary."
+}
