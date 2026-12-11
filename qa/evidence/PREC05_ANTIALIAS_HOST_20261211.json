@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-11",
+  "status": "HOST_VERIFIED_ANDROID_PENDING",
+  "base_commit": "1d0561fb2129ffd51b25057556aef9c11c83f265",
+  "baseline_source_blob": "d1d0e6d3dd5f3f18a90917145e386aae9ebdc877",
+  "baseline_chunker_sha256": "e665d0202fdff3fcf6d18f1e680be34278eb910cefc93a96976306cf76ab1c3c",
+  "candidate_chunker_sha256": "e8b8707c2e00b812791e74a1d79ecb563a6d59388eca0b553cd0c215ca3cbaa5",
+  "tested_blobs": {
+    "AntialiasDownsampler.kt": "0c0ec7ae83c79b9f73b9cd5a76c8d109795eb48f",
+    "AntialiasHostCheck.kt": "e3d9ee286f93d21be76293b687ae202526106268",
+    "AntialiasIntegrationCheck.kt": "bb71a058b79afcec4edb68a3f52e600654d4e859",
+    "antialias_host_check.py": "5dff113303f7e6464dcae8219d5a8bdccac2b228"
+  },
+  "report_sha256": "ea749c85941a6511f1dd05918c5791464368122d52ab8dcdcf9b85d3f4dd3179",
+  "environment": "Kotlin/JVM 1.9.0; OpenJDK 21.0.12.1; Linux host; Android SDK absent",
+  "exit_code": 0,
+  "filter": {
+    "status": "HOST_CANDIDATE_ONLY",
+    "checks_passed": 50,
+    "frequency_checks": [
+      {
+        "rate": 44100,
+        "passband_1k_db": 5.316653220514636e-8,
+        "passband_6_5k_db": 0.000167987215478805,
+        "stopband_9k_db": -117.6640367164598,
+        "stopband_12k_db": -149.62535660559178
+      },
+      {
+        "rate": 48000,
+        "passband_1k_db": -1.6108517764061472e-7,
+        "passband_6_5k_db": 0.0001266373530863435,
+        "stopband_9k_db": -113.0869822313335,
+        "stopband_12k_db": -138.61340567571074
+      }
+    ],
+    "host_10s_processing_seconds": 0.152008551,
+    "host_rtf": 0.015200855099999999
+  },
+  "integration": {
+    "status": "HOST_CHUNKER_INTEGRATION_ONLY",
+    "checks_passed": 11,
+    "samples_59s": 944000,
+    "baseline_12k_rms": 0.7071067811865476,
+    "candidate_12k_rms": 8.294967911542876e-8
+  },
+  "scope": "Exact extracted Kotlin class with local wrapper, FIR, harnesses; no full Android build, no MediaCodec, no model/inference, no real class recordings. Tonal RMS measured excluding first/last 10 ms, not complete stopband guarantee. Host timing not physical RTF.",
+  "criteria": "Passband tested tones 1 and 6.5 kHz within 0.1 dB; attenuation of 9 and 12 kHz >60 dB; exact expected count, constant and silence preservation, impulse position, streaming equivalence and lifecycle; integration unchanged at 8/16 kHz and 192001 Hz, exact filtered samples with/without overlap over 59s.",
+  "design": "Centered windowed-sinc Blackman, cutoff 7200 Hz, bounded ring, 4 ms nominal lookahead, exact integer time grid, phase table up to 256, endpoint extension, rate range 16001..192000 Hz only. Other rates retain baseline. No changes to model/thresholds/segmentation policy.",
+  "remaining": "Verify Android build and capture, compare diverse fixtures near cutoff and actual speech, channel mixing, PSS/RTF, FLEURS baseline and real classes where authorized; don't adopt based solely on synthetic metrics."
+}

@@ -178,6 +178,7 @@ object StreamingPcmDecoder {
         private val durationSeconds: Long?,
         private val onChunk: (FloatArray, Int, Long?, Long) -> Unit
     ) {
+        private val downsampler = if (sourceRate in 16001..192000) AntialiasDownsampler(sourceRate, ::emit) else null
         private val step = sourceRate.toDouble() / OUTPUT_RATE
         private var nextPosition = 0.0
         private var inputIndex = 0L
@@ -193,6 +194,7 @@ object StreamingPcmDecoder {
         private val quietWindowFrames = OUTPUT_RATE / 5
 
         fun push(value: Float) {
+            downsampler?.let { it.push(value); return }
             if (inputIndex == 0L) {
                 emit(value)
                 nextPosition += step
@@ -253,6 +255,7 @@ object StreamingPcmDecoder {
         }
 
         fun finish() {
+            downsampler?.finish()
             if (fill > 0) {
                 val finalSamples = block.copyOf(maxOf(fill, OUTPUT_RATE))
                 emitChunk(finalSamples, finalSamples.size, fill)
