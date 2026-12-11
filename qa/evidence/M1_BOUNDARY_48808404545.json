@@ -1,0 +1,79 @@
+{
+  "status": "BOUNDARY_DIAGNOSTIC_PASS_ONLY",
+  "run_id": 48808404545,
+  "job_id": 150064994208,
+  "tested_commit": "8073ce58279596d06de61c83ecfc25517d0fed88",
+  "artifact_id": 16537476232,
+  "artifact_sha256": "4b8cb61bad2a68a13fd2f129c02b6d7effba43ad0c596244cccdb80f45a52d5e",
+  "artifact_bytes": 3742,
+  "zip_crc_verified": true,
+  "comparison_sha256": "d53569aeb912547569549cc641812ae8bc45761bc532e85bc4b4be12cf56ccd8",
+  "results_sha256": "35f2518ccc3d644988d410c3594628ea4aa0b8040e30c5c73241c428c170b751",
+  "apk_sha256": "26ad1f29bde0956db151425dc7e2122ba82603df9a1b4d8cf3577f0c587a66cf",
+  "instrumentation_apk_sha256": "7c1ac20f22e6efbe961eca31e7944e398f8737faa297453a3e1b6570db0cb897",
+  "environment": "API35 x86_64 ARM64 translated",
+  "input_sha256": "22749905a5c9f0faf1061c9042eb611431137efa88e430bdb66e6c748275c25c",
+  "boundary_pcm_sha256": "ec3874b4561d3ef6e1dd843b83e3e610f8d451e8d7ae27662384a5afd911be32",
+  "samples": 544768,
+  "overlap_seconds": 0,
+  "cases": [
+    {
+      "name": "boundary28",
+      "end_frames": [
+        448000,
+        544768
+      ],
+      "edits": 2,
+      "words": 9,
+      "raw_parts": [
+        "Moving in.",
+        "Muy bien, no, no, la acción continúa."
+      ]
+    },
+    {
+      "name": "boundary26",
+      "end_frames": [
+        416000,
+        544768
+      ],
+      "edits": 0,
+      "words": 9,
+      "raw_parts": [
+        "",
+        "Muy bien, muy bien, no, no, la acción continúa."
+      ]
+    },
+    {
+      "name": "noise26",
+      "end_frames": [
+        416000,
+        544768
+      ],
+      "edits": 0,
+      "words": 0
+    },
+    {
+      "name": "silence26",
+      "end_frames": [
+        414400,
+        544768
+      ],
+      "edits": 0,
+      "words": 0
+    },
+    {
+      "name": "repetition26",
+      "end_frames": [
+        414400,
+        544768
+      ],
+      "edits": 0,
+      "words": 18
+    }
+  ],
+  "independent_checks": "Container ZIP SHA256, CRC, manifest case input hashes, frame accounting, concatenated raw parts and independent token edit distances for all five cases; matching PCM hash labels. Raw PCM not in artifact; cannot independently recompute PCM digests.",
+  "limits": [
+    "Synthetic diagnostic, no formal QA04 PASS; no evidence of improvement on real classes or FLEURS from 26 s setting.",
+    "No production change, no physical RTF. Need integrated candidate regression and human review."
+  ]
+}
