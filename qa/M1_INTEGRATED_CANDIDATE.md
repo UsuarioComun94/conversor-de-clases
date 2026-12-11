@@ -1,0 +1,9 @@
+# M1 — candidato integrado y puerta de adopción
+
+Base estable a3beaf100e22e4c5765cc2a6803eba96a1c81406; commit de producto c2a6d4a569637fae59fe4f1b71aa9b1b39e99040. Esta rama modifica solamente FIR (candidato PREC05 ya medido en Android), política de texto (PREC08 inyección Android aprobada, servicio no ejecutado aún) y parámetro de bloque 28→26 con overlap=0 (QA04 aislado exitoso). El motor, sus pesos y scorer permanecen fijados. El guard de preparación permite exclusivamente los cuatro blobs de producto indicados; el resto del árbol de app y build debe coincidir con la referencia original. No se modifica main.
+
+Se conserva el workflow registrado qa-fleurs-baseline.yml en esta rama, usando el MP4 y referencia congelados y la ruta real DocumentsUI/MainActivity → TXT/M4A. Añade puerta de adopción: WER no peor que 13 ediciones/449 (2.895323%), omisiones ≤2, mismos hashes de corpus y scorer, 0 tokens internos, cobertura 215616 ms, bloques ≤26s, rawText igual a text y 0 incertidumbres en FLEURS. No cambia umbrales oficiales QA01. CER se informa, no es criterio nuevo. Si falla, no fusionar automáticamente ni reducir gates. Ocho pruebas unitarias host ejecutadas 8/8 (0.001 s), hashes de fuentes bdaefaa560d136e6378de9d2255de912b53dce8c y 3490f69d8df6c1c84847b82c40c622098630e3a2. No se ha ejecutado aún la APK integrada; las ocho pruebas prueban el verificador, no el motor.
+
+Despacho autorizado: gh workflow run qa-fleurs-baseline.yml --repo UsuarioComun94/conversor-de-clases --ref feat/m1-integrated-candidate -f quota_confirmed=true
+
+Pendientes de M1 incluso si aprueba: revisión acústica y semántica de FLEURS, QA02/03 clases reales autorizadas y referencias humanas, holdout independiente, QA04/05 ruta integrada donde proceda y revisión física según matriz. No publicar clases privadas ni APK/pesos. No iniciar M2–M6.

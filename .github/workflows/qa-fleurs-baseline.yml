@@ -1,4 +1,4 @@
-name: QA Android - PREC03 FLEURS baseline
+name: QA Android - M1 candidato integrado FLEURS
 on:
   workflow_dispatch:
     inputs:
@@ -182,15 +182,17 @@ jobs:
           serial=$("$adb" get-serialno | tr -d '\r')
           test -n "$serial"
           python3 qa/local/fleurs_gate.py "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/fleurs/refs/referencia_es.txt" "$RUNNER_TEMP/qa01-evidence" --serial "$serial" --apk "$apk"
-          echo "QA01_NUMERIC_PASS_PENDING_HUMAN_REVIEW" >> "$GITHUB_STEP_SUMMARY"
+          python3 qa/local/m1_regression_gate.py "$RUNNER_TEMP/qa01-evidence" | tee "$RUNNER_TEMP/qa01-evidence/m1-regression.json"
+          echo "M1_CANDIDATE_NUMERIC_NO_REGRESSION_PENDING_HUMAN_REVIEW" >> "$GITHUB_STEP_SUMMARY"
       - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qa01-evidence
+          name: m1-regression-evidence
           path: |
             ${{ runner.temp }}/qa01-corpus-evidence/reconstruction.json
             ${{ runner.temp }}/qa01-evidence/qa01-score.json
+            ${{ runner.temp }}/qa01-evidence/m1-regression.json
             ${{ runner.temp }}/qa01-evidence/qa01-pipeline.json
             ${{ runner.temp }}/qa01-evidence/transcription_partial.txt
             ${{ runner.temp }}/qa01-evidence/qa_segmentos.jsonl
