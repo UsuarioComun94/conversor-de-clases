@@ -1,0 +1,86 @@
+{
+  "status": "7_OF_8_DIAGNOSTIC_GATES_PASS_QA04_BOUNDARY_FAIL",
+  "run_id": 48803297286,
+  "job_id": 150046813862,
+  "tested_commit": "99db839c0f262261f9899f72bc6352f71421e20f",
+  "artifact_id": 16531803029,
+  "artifact_sha256": "87db4cad5ce2a2d25d87bf03f2c25162896b1e103f5ed36b62edbf2906093ca6",
+  "artifact_bytes": 6776,
+  "zip_crc_verified": true,
+  "comparison_json_sha256": "a3ac4f903f4d53ab003c70d03e41e57e83147729eb8e745a3e41c5d10fd6e4ad",
+  "checks": "SHA256/CRC local, manifest/rows/comparison digest labels and accounting cross-checked. No PCM bytes in ZIP.",
+  "environment": "API35 x86_64 translated ARM64",
+  "baseline_apk_sha256": "0846394932fef44db53461e3619da55b864cf12f3e755f77eac402b6911d8b8e",
+  "candidate_apk_sha256": "462df46820ad4ac373224c6b60668190d4b1610f40573e5a371a42bcf3fab2cc",
+  "cases": [
+    {
+      "case": "tone44100",
+      "pass": true,
+      "alias_change_db": -122.259865605741,
+      "useful_change_db": 0.014349436200179843,
+      "samples": 32322
+    },
+    {
+      "case": "tone48000",
+      "pass": true,
+      "alias_change_db": -113.62889517102909,
+      "useful_change_db": 0.0000050607193859591725,
+      "samples": 32086
+    },
+    {
+      "case": "speech44100",
+      "pass": true,
+      "baseline_edits": 0,
+      "candidate_edits": 0,
+      "samples": 128174
+    },
+    {
+      "case": "speech48000",
+      "pass": true,
+      "baseline_edits": 0,
+      "candidate_edits": 0,
+      "samples": 128000
+    },
+    {
+      "case": "silence",
+      "pass": true,
+      "text": ""
+    },
+    {
+      "case": "noise",
+      "pass": true,
+      "text": ""
+    },
+    {
+      "case": "boundary",
+      "pass": false,
+      "reference": "Muy bien. Muy bien. No, no. La acción continúa.",
+      "hypothesis": "Moving in. Muy bien, no, no, la acción continúa.",
+      "S": 2,
+      "D": 0,
+      "I": 0,
+      "reference_words": 9,
+      "wer_pct": 22.222222,
+      "chunk_end_frames": [
+        448000,
+        544768
+      ],
+      "voice_start_source_samples": 432000,
+      "input_sha256": "22749905a5c9f0faf1061c9042eb611431137efa88e430bdb66e6c748275c25c",
+      "pcm_sha256": "ec3874b4561d3ef6e1dd843b83e3e610f8d451e8d7ae27662384a5afd911be32"
+    },
+    {
+      "case": "repetition",
+      "pass": true,
+      "edits": 0
+    }
+  ],
+  "qa05_injected_probe": "PASS_INJECTED_MARKERS_ONLY",
+  "limits": [
+    "No isolated baseline boundary in first run; no causal attribution yet.",
+    "FIR inactive at 16 kHz, raw equals rendered on boundary.",
+    "Service not exercised, no formal QA pass. Synthetic speech only, no physical performance.",
+    "No raw PCM available to recalculate spectral metrics independently."
+  ],
+  "next": "Test same frozen MP4 and decoded PCM with 28/0 and 26/0, preserve other variables; three guard cases. 7 local simulated gate tests passed; new runner/workflow not compiled on Android."
+}
