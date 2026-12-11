@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-11",
+  "status": "HOST_TESTS_PASS_ANDROID_PENDING",
+  "base_commit": "553bc93e1a32d3ccad0cf0e1697d9b64648eae82",
+  "command": "python -m unittest -v test_output_gate",
+  "environment": {
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "android_sdk": "not available"
+  },
+  "tested_files": [
+    {
+      "path": "qa/local/output_gate.py",
+      "git_blob": "eda577c6123444f503b6c93e4e83378fe4cfac52",
+      "sha256": "2f9dbbcf6ca1b61b30817024ae9c8d478e4523671f7652fabfe6da1dcdfeeb89"
+    },
+    {
+      "path": "qa/local/test_output_gate.py",
+      "git_blob": "4c9438537ec7d941e22bbe45581012570930a2fb",
+      "sha256": "04f27ca72f2b7bdbaa609e3c078a5beb33f075de8b92881be91aff5116ddcadd"
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "seconds": 1.82,
+  "cases": [
+    "audio_only",
+    "bad_source_hash",
+    "both",
+    "lost_accent",
+    "missing_audio",
+    "non_aac",
+    "same_duration_wrong_audio",
+    "text_only",
+    "unexpected_output"
+  ],
+  "exit_code": 0,
+  "scope": "Synthetic host tones and text; FFmpeg remux/transcode, not app output. AAC comparison is packet payload identity; non-AAC check is format/duration only. Not a claim of UI, SAF, fresh-job provenance, waveform identity or QA PASS.",
+  "next": "Integrate file checks into grouped Android mode/format gate with isolated job capture and actual SAF validation. QA10 needs separate failure-state and preservation tests. PREC04 diagnostic still requires Android dispatch."
+}

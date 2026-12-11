@@ -42,3 +42,14 @@ python qa/local/benchmark.py QA01 origen.mp4 referencia.txt hipotesis.txt \
 ```
 
 La salida registra S/D/I, tasas WER, omisiones, inserciones y sustituciones, CER sobre tokens normalizados unidos por un espacio y hashes (incluido el scorer). La revisión de origen/consentimiento y pérdida/duplicación de frases sigue siendo obligatoria aunque los umbrales numéricos pasen. No subir grabaciones de alumnos, referencias privadas, resultados ni logcat a GitHub.
+
+## QA06–09: verificación host de archivos por modo (2026-12-11)
+`output_gate.py` complementa `media_gate.py`; no reemplaza su recorrido Android integrado. Usar el directorio aislado de resultados de un solo trabajo y el SHA de entrada fijado antes de ejecutar. Para Texto/Ambos, proporcionar referencia sintética congelada y SHA. Comprueba archivos esperados por modo, UTF-8 y palabras con tildes conservadas; M4A AAC de solo audio, decodificación completa y diferencia de duración ≤150 ms. En remux AAC, exige identidad y orden de hashes de paquetes de audio, no solo duración. En fallback no AAC, comprueba AAC mono 16 kHz y duración; no acredita equivalencia acústica. Solo fixtures de una pista de audio. No certifica frescura del trabajo, UI, exportación SAF ni Android; una divergencia de paquetes requiere investigación, no rebajar el gate.
+
+```sh
+python qa/local/output_gate.py audio entrada.mp4 evidencia --source-sha SHA_ENTRADA
+python qa/local/output_gate.py both entrada.mp4 evidencia --source-sha SHA_ENTRADA --reference referencia.txt --reference-sha SHA_REFERENCIA
+python -m unittest discover -s qa/local -p 'test_output_gate.py' -v
+```
+
+[Registro de nueve pruebas host realmente ejecutadas](../evidence/QA06_09_OUTPUT_GATE_20261211.json). Pendiente conectar a gate Android agrupado y probar contra salidas reales; matriz formal sin cambios. No hay nueva ejecución ASR/Android.
