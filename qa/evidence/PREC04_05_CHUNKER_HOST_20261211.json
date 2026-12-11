@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-11",
+  "status": "HOST_CHUNKER_CHECK_ONLY",
+  "base_commit": "5067ffc380e94b80cd15d3867fc67904191738ed",
+  "production_source_blob": "d1d0e6d3dd5f3f18a90917145e386aae9ebdc877",
+  "class_sha256": "e665d0202fdff3fcf6d18f1e680be34278eb910cefc93a96976306cf76ab1c3c",
+  "local_source": "Wrapper reconstructed from the class returned by GitHub connector; class SHA256 matched independent computation on the remote extract, not a full Android source checkout",
+  "wrapper_sha256": "1ab017c57a9fb06ca91526c4a9d9bf3111f5f19d8cd1d25d70a47b264d3184d9",
+  "environment": "kotlinc-jvm 1.9.0, OpenJDK 21.0.12.1",
+  "tested_files": [
+    {
+      "path": "qa/local/chunker_host_check.py",
+      "blob": "56605d7c1bd9c563767e88cbd0b225ab8f2110ca",
+      "sha256": "cb5792af5f98f654035d9d5f9bfa7e91cdaebc7e91cdcdedd5a5b801dc79635c"
+    },
+    {
+      "path": "qa/local/ChunkerHostCheck.kt",
+      "blob": "3dd7dc0bdf80ef784270ee8f2481984aa87e7584",
+      "sha256": "e7f241f2caca2614fd96166c2e8605da7673d6b7f1a9624f7d9e39f5f140bc4c"
+    }
+  ],
+  "initial_attempt": {
+    "exit_code": 1,
+    "reason": "Bit-exact Float32 identity assertion failed; measured sample counts and maximum absolute error instead. No product change."
+  },
+  "final_attempt": {
+    "exit_code": 0,
+    "checks_passed": 6,
+    "identity_blocks": 3,
+    "identity_samples": 944000,
+    "identity_max_abs_error": 2.2351742e-8,
+    "tail_real_samples": 3,
+    "tail_delivered_samples": 16000,
+    "downsample_48k_samples": 16000,
+    "downsample_44k_samples": 16000,
+    "upsample_8k_samples": 15999,
+    "tone_1k_rms": 0.707106768072818,
+    "tone_12k_alias_rms": 0.7071067811865476,
+    "alias_relative_db": 1.610851601882791e-7
+  },
+  "findings": [
+    "48 kHz →16 kHz linear decimation aliases 12 kHz to 4 kHz without meaningful attenuation; confirmed synthetic signal defect, not causal evidence for WER on 16 kHz FLEURS.",
+    "8 kHz →16 kHz 1 s endpoint produces 15999 real frames; evaluate convention separately, do not conflate with codec padding.",
+    "Synthetic 59 s identity has all 944000 samples in order within 2.2351742e-8 maximum error; not a class-long or Android certification."
+  ],
+  "limitations": "No MediaCodec, mixing, service, Android compiler or ASR. Synthetic host measurements only. No formal QA status changes."
+}
