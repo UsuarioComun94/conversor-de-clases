@@ -34,6 +34,9 @@ internal class QueuedJobProcessor(
             val source = Uri.parse(job.source.uri)
             val folder = queue.prepareResults(job.id)
             val identity = sourceHash(source)
+            if (source.authority == context.packageName + ".drive-sources") {
+                check(source.pathSegments.singleOrNull() == identity) { "La descarga local no coincide con su SHA256" }
+            }
             val identityFile = File(folder, "source.sha256")
             if (identityFile.exists()) {
                 check(identityFile.readText(Charsets.UTF_8) == identity) { "Cambió el archivo original" }

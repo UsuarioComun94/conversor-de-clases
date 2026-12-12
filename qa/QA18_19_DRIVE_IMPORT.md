@@ -12,3 +12,6 @@ https://developers.google.com/workspace/drive/api/guides/search-files
 https://developers.google.com/workspace/drive/api/guides/manage-downloads
 https://developers.google.com/workspace/drive/api/guides/resource-keys
 https://docs.cloud.google.com/docs/authentication/api-keys-best-practices
+
+## Revisión posterior
+Comprobación host real: Kotlin/JVM, OpenJDK 21, `DRIVE_LINK_HOST_PASS: 11/11`. Blob de DriveLink compilado coincide con remoto ef3aa0e151f61836295774d21b81276a6396154c. Harness `qa/local/DriveLinkHostCheck.kt`; ejecutar `kotlinc app/src/main/java/com/conversor/clases/DriveLink.kt qa/local/DriveLinkHostCheck.kt -include-runtime -d /tmp/drive-link.jar && java -jar /tmp/drive-link.jar`. JUnit Android aún no ejecutado. Verificación de descarga reforzada: el procesador compara hash del origen local con el SHA256 de su URI privada; reuse de caché solo si metadata incluye SHA256 y la copia local coincide; presupuesto de lote contabiliza intentos conservadoramente incluso si fallan o reutilizan caché; verificación de cancelación antes de encolar. Se deshabilita autofill de clave API. No se afirma validación de HTTP, proveedor Android ni compilación del nuevo conjunto. No se modifica el motor.

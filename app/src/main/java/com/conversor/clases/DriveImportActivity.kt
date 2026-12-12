@@ -25,7 +25,7 @@ class DriveImportActivity : Activity() {
             text = "Solo archivos o carpetas públicos autorizados. La descarga usa Internet; la transcripción posterior es local. La clave API de Drive se usa únicamente en esta importación y no se guarda. Para archivos privados, usá el selector de Android."
         })
         val url = EditText(this).apply { hint = "https://drive.google.com/…"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; isSaveEnabled = false }
-        val key = EditText(this).apply { hint = "Clave API de Drive"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; isSaveEnabled = false }
+        val key = EditText(this).apply { hint = "Clave API de Drive"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; isSaveEnabled = false; importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO }
         root.addView(url); root.addView(key)
         val mode = Spinner(this).apply {
             adapter = ArrayAdapter(this@DriveImportActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Texto", "Audio", "Ambos"))

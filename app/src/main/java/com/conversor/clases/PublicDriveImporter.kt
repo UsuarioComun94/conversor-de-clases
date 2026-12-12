@@ -59,8 +59,10 @@ internal class PublicDriveImporter(
                 if (!item.downloadable) { reject("Descarga restringida por el propietario"); continue }
                 check(item.size in 1..MAX_FILE) { "Tamaño no admitido" }
                 check(downloaded <= MAX_BATCH - item.size) { "Límite de descarga del lote alcanzado" }
-                val file = download(item)
+                // Count attempted bytes conservatively, even if a download fails.
                 downloaded += item.size
+                val file = download(item)
+                checkCancellation()
                 val uri = Uri.Builder().scheme("content").authority(context.packageName + ".drive-sources")
                     .appendPath(file.name).build().toString()
                 val jobs = queue.enqueue(listOf(PersistentJobQueue.Source(uri, item.name.take(512).ifBlank { "Clase" }, mode)))
@@ -128,6 +130,14 @@ internal class PublicDriveImporter(
 
     private fun download(item: Item): File {
         check(root.isDirectory || root.mkdirs())
+        val known = item.sha256?.lowercase(java.util.Locale.ROOT)
+        if (known != null && known.matches(Regex("[a-f0-9]{64}"))) {
+            val cached = File(root, known)
+            if (cached.exists()) {
+                check(cached.isFile && cached.length() == item.size && fileDigest(cached) == known) { "Copia local dañada" }
+                return cached
+            }
+        }
         check(root.usableSpace >= item.size + RESERVE) { "Espacio insuficiente" }
         val staged = File.createTempFile("download-", ".part", root)
         try {
