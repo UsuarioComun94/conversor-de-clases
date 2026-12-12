@@ -12,6 +12,7 @@ internal class QueuedJobProcessor(
     private val context: Context,
     private val queue: PersistentJobQueue,
     private val cancelled: () -> Boolean = { false },
+    private val interrupted: () -> Boolean = { false },
     private val onProgress: (UUID, Int, Long) -> Unit = { _, _, _ -> }
 ) {
     private val journal = TranscriptionJournal(File(context.filesDir, "transcription-jobs"))
@@ -61,7 +62,8 @@ internal class QueuedJobProcessor(
             if (audioError != null) throw IllegalStateException("Audio no disponible; TXT conservado", audioError)
             return queue.finish(job.id, PersistentJobQueue.State.COMPLETED)
         } catch (e: CancellationException) {
-            return queue.finish(job.id, PersistentJobQueue.State.CANCELLED, "Cancelado; se conserva el progreso confirmado")
+            return if (interrupted()) queue.interrupt(job.id, "Interrumpido; se conserva el progreso confirmado")
+            else queue.finish(job.id, PersistentJobQueue.State.CANCELLED, "Cancelado; se conserva el progreso confirmado")
         } catch (e: Exception) {
             return queue.finish(job.id, PersistentJobQueue.State.FAILED, e.message ?: "No se pudo procesar el archivo")
         }

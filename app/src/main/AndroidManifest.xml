@@ -23,6 +23,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="com.conversor.clases.QueueActivity" android:exported="false" />
+        <service android:name="com.conversor.clases.QueueService" android:exported="false"
+            android:foregroundServiceType="mediaProcessing" />
         <provider
             android:name="com.conversor.clases.ResultFileProvider"
             android:authorities="${applicationId}.files"

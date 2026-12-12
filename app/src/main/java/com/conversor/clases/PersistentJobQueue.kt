@@ -50,6 +50,25 @@ internal class PersistentJobQueue(private val root: File) {
         replace(jobs, job.copy(state = State.RUNNING, message = ""))
     }
 
+    fun interrupt(id: UUID, message: String): Job = locked {
+        val jobs = read()
+        val job = find(jobs, id)
+        check(job.state == State.RUNNING)
+        replace(jobs, job.copy(state = State.INTERRUPTED, message = message.take(2000)))
+    }
+
+    /** An explicit retry gets a new identity and never overwrites a prior result. */
+    fun retry(id: UUID): Job = locked {
+        val jobs = read()
+        val old = find(jobs, id)
+        check(old.state == State.FAILED || old.state == State.CANCELLED)
+        check(jobs.none { it.source.uri == old.source.uri && it.source.mode == old.source.mode &&
+            it.state in setOf(State.QUEUED, State.RUNNING, State.INTERRUPTED) })
+        val job = Job(UUID.randomUUID(), old.source, State.QUEUED)
+        save(jobs + job)
+        job
+    }
+
     fun attachJournal(id: UUID, journalId: UUID): Job = locked {
         val jobs = read()
         val job = find(jobs, id)

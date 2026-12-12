@@ -53,6 +53,7 @@ class TranscriptionService : Service() {
         private const val TAG = "ConversorClases"
     }
 
+    private var executionToken: Any? = null
     @Volatile private var running = false
     @Volatile private var cancelled = false
     @Volatile private var timedOut = false
@@ -106,6 +107,12 @@ class TranscriptionService : Service() {
                     stopSelf(startId)
                     return START_NOT_STICKY
                 }
+                executionToken = ExecutionLease.acquire()
+                if (executionToken == null) {
+                    publish("error", "Hay otro procesamiento activo.", 0, 0)
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
                 running = true
                 activeInProcess = true
                 cancelled = false
@@ -149,6 +156,7 @@ class TranscriptionService : Service() {
                     publish("error", "No se pudo iniciar el servicio.", 0, 0)
                     Log.e(TAG, "SERVICIO_ERROR al iniciar", e)
                     stopSelf(startId)
+                    releaseExecution()
                     return START_NOT_STICKY
                 }
                 handler.post(ticker)
@@ -292,8 +300,14 @@ class TranscriptionService : Service() {
             activeInProcess = false
             handler.removeCallbacks(ticker)
             try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
-            stopSelf(startId)
+            stopSelf()
+            releaseExecution()
         }
+    }
+
+    private fun releaseExecution() {
+        executionToken?.let(ExecutionLease::release)
+        executionToken = null
     }
 
     private fun sourceHash(source: Uri): String {

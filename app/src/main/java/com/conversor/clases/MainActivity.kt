@@ -281,6 +281,9 @@ class MainActivity : Activity() {
             setOnClickListener { resumeLastTranscription() }
         }
         home.addView(resumeJobButton)
+        home.addView(button("Cola de clases").apply {
+            setOnClickListener { startActivity(Intent(this@MainActivity, QueueActivity::class.java)) }
+        })
         addSpace(home, 10)
         home.addView(text("Procesamiento dentro del celular. No se sube tu clase a ningún servidor.", 12f, MUTED))
 
@@ -478,7 +481,7 @@ class MainActivity : Activity() {
     private fun isTranscribing(): Boolean = TranscriptionService.activeInProcess || pendingServiceStart
 
     private fun resumeLastTranscription() {
-        if (extracting || isTranscribing()) return
+        if (extracting || isTranscribing() || ExecutionLease.busy) return
         val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
         val previousTitle = prefs.getString(TranscriptionService.KEY_JOB_TITLE, "Clase") ?: "Clase"
         videoName = previousTitle
@@ -514,7 +517,7 @@ class MainActivity : Activity() {
     }
 
     private fun startProcessing(uri: Uri) {
-        if (extracting || isTranscribing()) {
+        if (extracting || isTranscribing() || ExecutionLease.busy) {
             Toast.makeText(this, "Ya hay un proceso activo", Toast.LENGTH_LONG).show()
             return
         }
@@ -540,6 +543,12 @@ class MainActivity : Activity() {
             transcribe(uri)
             return
         }
+        val extractionToken = ExecutionLease.acquire()
+        if (extractionToken == null) {
+            status.text = "Ya hay un proceso activo"
+            progressBar.isIndeterminate = false
+            return
+        }
         extracting = true
         Thread {
             val result = runCatching {
@@ -550,6 +559,7 @@ class MainActivity : Activity() {
                 }
             }
             runOnUiThread {
+                ExecutionLease.release(extractionToken)
                 extracting = false
                 if (cancelExtraction) {
                     status.text = "Extracción cancelada"
