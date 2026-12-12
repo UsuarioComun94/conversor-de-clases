@@ -2,7 +2,9 @@
 set -euo pipefail
 mode="${1:-smoke}"
 [[ "$mode" == smoke || "$mode" == pipeline ]] || exit 2
-git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper ':(exclude)app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt' ':(exclude)app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt'
+test "$(git hash-object "app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt")" = 27291e3ea8ff5dcf8181dc89402e9698c3503471
+test "$(git hash-object "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt")" = 577becfe349d307fdc175d5f1d07640ee3f61b83
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 manager=$(command -v sdkmanager || true)

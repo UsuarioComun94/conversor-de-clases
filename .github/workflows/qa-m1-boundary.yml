@@ -1,4 +1,4 @@
-name: QA Android - M1 QA04 corte aislado
+name: QA Android - M1 QA04 corte adaptativo aislado
 on:
   workflow_dispatch:
     inputs:
@@ -46,12 +46,12 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq espeak-ng ffmpeg
           fi
-          python3 -m unittest discover -s qa/local -p 'test_boundary_gate.py' -v
+          python3 -m unittest discover -s qa/local -p 'test_adaptive_gate.py' -v
       - name: Reconstruir exactamente las cuatro entradas anteriores
-        run: python3 qa/local/boundary_gate.py prepare "$RUNNER_TEMP/boundary-fixtures"
-      - name: Compilar diagnostico con motor original
+        run: python3 qa/local/adaptive_gate.py prepare "$RUNNER_TEMP/boundary-fixtures"
+      - name: Compilar diagnostico con fallback adaptativo
         run: bash qa/remote/prepare-m1-boundary.sh "$RUNNER_TEMP/boundary-fixtures"
-      - name: Comparar cortes 28 y 26 segundos
+      - name: Evaluar fallback adaptativo 28 segundos
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -134,7 +134,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: m1-boundary-evidence
+          name: m1-adaptive-evidence
           path: ${{ runner.temp }}/boundary-evidence/
           if-no-files-found: ignore
           retention-days: 3

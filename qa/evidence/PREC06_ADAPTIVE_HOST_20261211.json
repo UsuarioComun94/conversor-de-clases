@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-11",
+  "status": "HOST_ADAPTIVE_ONLY_ANDROID_PENDING",
+  "base_commit": "67f1169508d9bf7bc6e6f87f4028b96d1571b88c",
+  "product_candidate": "51fd747dc5d8b372630fb0346572426afab94e89",
+  "original_chunker_sha256": "e665d0202fdff3fcf6d18f1e680be34278eb910cefc93a96976306cf76ab1c3c",
+  "candidate_chunker_sha256": "4aaafc1abc1129acb14bf625f21899640eecdc9967d03d291613f0c4248977a8",
+  "product_blobs": {
+    "AdaptiveBoundary": "27291e3ea8ff5dcf8181dc89402e9698c3503471",
+    "StreamingPcmDecoder": "577becfe349d307fdc175d5f1d07640ee3f61b83"
+  },
+  "tested_harness_blob": "3c60cc4d381b2608151cb8610bcf770b93c00ed0",
+  "host_pcm_sha256": "276ac544e72891ce789fbe36148e522a1fb2eb6196e131113bb3ad02a1747682",
+  "report_sha256": "4d80029e4afc1435ec69b188626867555945e1eaf621bd42da1a37d1a9b777c8",
+  "host": "Kotlin/JVM 1.9.0, JRE 21.0.12.1, espeak 1.48.15, FFmpeg 7.1.5",
+  "checks_passed": 27,
+  "synthetic_adaptive_first_end_frames": [
+    430400,
+    430400,
+    430400,
+    430400
+  ],
+  "host_espeak_baseline_end_frames": 448000,
+  "host_espeak_candidate_end_frames": 430400,
+  "original_FLEURS_internal_block_ms": [
+    25500,
+    26200,
+    24300,
+    27900,
+    27100,
+    27900,
+    27200,
+    27900
+  ],
+  "observations": [
+    "Original eight internal blocks all shorter than 28 s, so unchanged absolute silence branch is designed to preserve their decisions if input samples are identical.",
+    "First draft required final two active windows; local synthetic voice showed final window quiet; revised criteria repeated elevated windows in last second. Final host tests passed.",
+    "The speech waveform is local eSpeak 1.48.15 (88572 samples) and not frozen CI eSpeak NG 1.51 (90591 samples). No claim that the original Android failure is fixed."
+  ],
+  "gate_tests": {
+    "passed": 9,
+    "total": 9,
+    "seconds": 0.002,
+    "gate_blob": "df116b1a1fb46fddec3d5f664e5d7450b3d466a7",
+    "test_blob": "ecbefab267609dcd63d1d5219a20e5126bcfbff9",
+    "scope": "Simulated gate rows, using extracted exact helper definitions/constants; historical artifact replay rejects old boundary and passes three guard rows, raw_parts reconstructed from aggregate text for the three guards, not actual per-block captures."
+  },
+  "limits": [
+    "Pure extracted Kotlin class, no MediaCodec or ASR, no Android build. Adaptive fallback is an energy heuristic, not trained VAD; may misclassify non-speech transitions, no generalization guarantee.",
+    "No FIR or text policy integrated in this candidate; isolate one variable. No CI dispatched; no formal QA PASS."
+  ]
+}

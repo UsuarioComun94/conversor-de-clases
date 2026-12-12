@@ -155,7 +155,7 @@ public final class M1BoundaryRunner extends Instrumentation {
                     out.write(rows.toString(2).getBytes(StandardCharsets.UTF_8));
                 }
             }
-            require(rows.length() == 5, "Case count mismatch");
+            require(rows.length() == 4, "Case count mismatch");
             if (engine != null) { engine.close(); engine = null; }
             result.putString("m1_ab", "PASS_CAPTURE_ONLY");
             finish(Activity.RESULT_OK, result);

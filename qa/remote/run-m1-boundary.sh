@@ -37,4 +37,4 @@ PY
 while read -r name digest; do
     test "$("$adb" exec-out run-as "$pkg" cat "$remote/$name.f32le" | sha256sum | awk '{print $1}')" = "$digest"
 done < "$RUNNER_TEMP/boundary-hashes.txt"
-python3 qa/local/boundary_gate.py evaluate "$evidence/results.json" | tee "$evidence/comparison.json"
+python3 qa/local/adaptive_gate.py evaluate "$evidence/results.json" | tee "$evidence/comparison.json"
