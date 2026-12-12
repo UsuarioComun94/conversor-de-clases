@@ -249,7 +249,7 @@ object StreamingPcmDecoder {
                     return start + window / 2
                 }
             }
-            return blockFrames
+            return if (overlapSeconds == 0) AdaptiveBoundary.fallback(block, OUTPUT_RATE, minimumFrames) else blockFrames
         }
 
         fun finish() {
