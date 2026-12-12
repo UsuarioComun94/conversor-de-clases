@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-12",
+  "method": "Local ZIP SHA256 and zipfile.testzip executed on 10 available archives; selected numerical fields read from actual JSON entries; no raw audio, transcripts, UI or grant logs published.",
+  "artifacts": [
+    {
+      "id": 16221859978,
+      "bytes": 2567,
+      "sha256": "e9e3c0a370faf31cabf9f70ec2978fd9edf30fb262b2691bdda3801f64c89cbb",
+      "entries": 5,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16221927659,
+      "bytes": 1364,
+      "sha256": "357da18b774f28d9e1fcdd99d0d5414be86f359b77c1c88dd6a0248265bf1331",
+      "entries": 1,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16223974496,
+      "bytes": 54389,
+      "sha256": "55942711833b070fbed34356e88a64c3aeeaaded0c052bdeeef5a3e89ab08a30",
+      "entries": 11,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16236612313,
+      "bytes": 1793,
+      "sha256": "a3b941c6f5fc9c70405d085292c518836e0bfc842b303205cd170d1bc64e91da",
+      "entries": 1,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16242971518,
+      "bytes": 7635,
+      "sha256": "fa3f9cd176861eb4fea4d0a888260e8cd4563c6dcec543586415c4e3cd2da04f",
+      "entries": 6,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16530555949,
+      "bytes": 4590,
+      "sha256": "d49edcf8f7c4ee95d9609de89676d1e4a05b37e4e16e2b1a647eb7946086b525",
+      "entries": 7,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16531803029,
+      "bytes": 6776,
+      "sha256": "87db4cad5ce2a2d25d87bf03f2c25162896b1e103f5ed36b62edbf2906093ca6",
+      "entries": 11,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16537476232,
+      "bytes": 3742,
+      "sha256": "4b8cb61bad2a68a13fd2f129c02b6d7effba43ad0c596244cccdb80f45a52d5e",
+      "entries": 8,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16544853226,
+      "bytes": 8145,
+      "sha256": "196fb3553667ed40ff7cb2cf2f10d52471df34d17b6bbb08e08c31c692faebc4",
+      "entries": 7,
+      "crc_ok": true,
+      "raw_publication": false
+    },
+    {
+      "id": 16586861549,
+      "bytes": 3666,
+      "sha256": "a4331086d33a6219dbba0e23956e46d6348c229884f95be86716facda3118ac7",
+      "entries": 8,
+      "crc_ok": true,
+      "raw_publication": false
+    }
+  ],
+  "frozen_reference": [
+    {
+      "name": "referencia_es.txt",
+      "bytes": 2740,
+      "sha256": "835fb93a4f75e79c45f7b988ca7b33b2b7f0a8eb91e1d275663117e810215f95"
+    },
+    {
+      "name": "segmentos_fleurs.json",
+      "bytes": 6355,
+      "sha256": "1fc58dc70016dcac9079580f57aaa47507698ed50efc16271bfd6d8afae91c65"
+    }
+  ],
+  "results": {
+    "baseline": {
+      "artifact": 16242971518,
+      "words": 449,
+      "S": 9,
+      "D": 2,
+      "I": 2,
+      "wer_pct": 2.895323,
+      "cer_pct": 1.257622,
+      "formal_QA": "PENDING_HUMAN_REVIEW"
+    },
+    "fixed26": {
+      "artifact": 16544853226,
+      "words": 449,
+      "S": 10,
+      "D": 2,
+      "I": 2,
+      "wer_pct": 3.11804,
+      "cer_pct": 1.410061,
+      "no_regression": false
+    },
+    "pcm": {
+      "artifact": 16530555949,
+      "reference_samples": 3449856,
+      "android_samples": 3449856,
+      "delta_samples": 0,
+      "rmse": 0.000290141032036329,
+      "candidate_lag_samples": 0,
+      "candidate_lag_correlation": 0.9999991834745154
+    },
+    "adaptive": {
+      "artifact": 16586861549,
+      "diagnostic_pass": true,
+      "cases": [
+        {
+          "name": "boundary",
+          "edits": 0,
+          "end_frames": [
+            430400,
+            544768
+          ]
+        },
+        {
+          "name": "noise",
+          "edits": 0,
+          "end_frames": [
+            448000,
+            544768
+          ]
+        },
+        {
+          "name": "silence",
+          "edits": 0,
+          "end_frames": [
+            446400,
+            544768
+          ]
+        },
+        {
+          "name": "repetition",
+          "edits": 0,
+          "end_frames": [
+            446400,
+            544768
+          ]
+        }
+      ]
+    },
+    "compile": {
+      "run": 48922958097,
+      "commit": "4bd7b3e1c2ab8d629e4be9413455b8132df1968d",
+      "tests": 43,
+      "failures": 0,
+      "lint_errors": 0,
+      "lint_warnings": 32,
+      "scope": "prior candidate; not Drive"
+    }
+  }
+}

@@ -1,0 +1,1806 @@
+{
+  "date": "2026-12-12",
+  "status": "SOURCE_SNAPSHOT_REMOTE",
+  "base_main": "bf4294aa3ff2489c5e44166fadf0174073634978",
+  "branches": [
+    {
+      "name": "feat/m1-adaptive-delivery-candidate",
+      "commit": "1599a72343384c3287bab983baca56cd0829c769"
+    },
+    {
+      "name": "feat/m1-integrated-candidate",
+      "commit": "78e7f76d3e9027eec11f11ad3a4a8460525c03ac"
+    },
+    {
+      "name": "feat/m2-m3-delivery-candidate",
+      "commit": "d6e115e38cd1d975fbbebc6d00cac86d7ba593c7"
+    },
+    {
+      "name": "feat/prec05-antialias-candidate",
+      "commit": "86ff8845653391c60184d19b264ec3f3f795b8e4"
+    },
+    {
+      "name": "feat/prec06-adaptive-boundary",
+      "commit": "64134e4b9f5256d2c0fd64dfd6dc491d7c20d5bf"
+    },
+    {
+      "name": "feat/prec08-text-uncertainty",
+      "commit": "be8ffe741a5c4d851a9f94762a7326182714cc5f"
+    },
+    {
+      "name": "fix/m0-lint-report",
+      "commit": "f5e755f03f1530ddd14e03dea43e7e86ad5f1581"
+    },
+    {
+      "name": "fix/prec01-maven-429",
+      "commit": "ab107178d40cd5092421167f3abed2a3c0747430"
+    },
+    {
+      "name": "fix/prec01-result-scroll",
+      "commit": "479b45ccf24ebe9c0de7b96f38dd610b69fe504b"
+    },
+    {
+      "name": "fix/prec01-uri-permission",
+      "commit": "5e82975153f5de341150ba336f68e78ed148be9a"
+    },
+    {
+      "name": "fix/prec03-float32",
+      "commit": "a0e19a6551bbffe4e5ce0c3308c6aa1d06c8ecbb"
+    },
+    {
+      "name": "fix/prec03-remote-mp4-frozen",
+      "commit": "cac996935ddbdeae38f29e5cb79933d86050c8de"
+    },
+    {
+      "name": "fix/qa08-aac-fallback",
+      "commit": "0438832711cd4dda1fb7fa253f8ee41468711899"
+    },
+    {
+      "name": "fix/qa08-qa15-audio-integrated",
+      "commit": "88f38caf3faeef388cbc513675eff7e85c27534d"
+    },
+    {
+      "name": "fix/qa14-transcription-journal",
+      "commit": "ba35a492af1367daa00e99e313bd8419cee5ef8a"
+    },
+    {
+      "name": "fix/qa15-model-storage",
+      "commit": "764db672c9875edfbc6a3fc527cd4f8e9f85422f"
+    },
+    {
+      "name": "fix/qa15-output-storage",
+      "commit": "6b47864e94676e3c60e94ad6c854bce8fe0a4c11"
+    },
+    {
+      "name": "main",
+      "commit": "bf4294aa3ff2489c5e44166fadf0174073634978"
+    },
+    {
+      "name": "qa/evidence-m11-48177516254",
+      "commit": "b8f0b9c79bb04123c9a999b800e73835585c3f09"
+    },
+    {
+      "name": "qa/m0-unit-tests",
+      "commit": "ec2c3474511ce2508f04716f8ef486ef2ab51967"
+    },
+    {
+      "name": "qa/m1-ab-validation",
+      "commit": "99db839c0f262261f9899f72bc6352f71421e20f"
+    },
+    {
+      "name": "qa/m1-boundary-isolation",
+      "commit": "8073ce58279596d06de61c83ecfc25517d0fed88"
+    },
+    {
+      "name": "qa/m1-pipeline-corpus",
+      "commit": "473631703c644fe87fd4bb2ea91534d114e04a7d"
+    },
+    {
+      "name": "qa/output-modes-gate",
+      "commit": "5067ffc380e94b80cd15d3867fc67904191738ed"
+    },
+    {
+      "name": "qa/prec03-fleurs-baseline",
+      "commit": "ed1ce7d3929c2e01e82564f925f722e8e9b04479"
+    },
+    {
+      "name": "qa/prec03-fleurs-reconstruction",
+      "commit": "e62041cdf13450da7570ca421d56e16a0e02cdff"
+    },
+    {
+      "name": "qa/prec04-pcm-audit",
+      "commit": "553bc93e1a32d3ccad0cf0e1697d9b64648eae82"
+    },
+    {
+      "name": "qa/prec05-chunker-host",
+      "commit": "1d0561fb2129ffd51b25057556aef9c11c83f265"
+    },
+    {
+      "name": "qa/precision-integrada",
+      "commit": "bae21805337c6b249cfd8652bea097a07383f10c"
+    }
+  ],
+  "trees": {
+    "main": {
+      "commit": "bf4294aa3ff2489c5e44166fadf0174073634978",
+      "files": [
+        {
+          "path": ".github/workflows/android-ci.yml",
+          "git_blob": "cc0af6cee6e4979e22fe76c51c6bc49861acbc48",
+          "bytes": 3436
+        },
+        {
+          "path": ".github/workflows/qa-arm-translation.yml",
+          "git_blob": "20479019baa57ad3d1b88a65cfeb9b7413e87e97",
+          "bytes": 3961
+        },
+        {
+          "path": ".github/workflows/qa-arm64-preflight.yml",
+          "git_blob": "600ed556577a789099b3507cfe76d13a59318a25",
+          "bytes": 2697
+        },
+        {
+          "path": ".github/workflows/qa-fleurs-baseline.yml",
+          "git_blob": "a6c1eb01d3d938c872a44e472b1273686b1fccc9",
+          "bytes": 11064
+        },
+        {
+          "path": ".github/workflows/qa-m1-ab.yml",
+          "git_blob": "d3a37cb7cfc9e25bc8fd8edc51212bd91744a087",
+          "bytes": 7211
+        },
+        {
+          "path": ".github/workflows/qa-m1-boundary.yml",
+          "git_blob": "bcf426e551ede6e4b0979a9429a1ca0f7565d88f",
+          "bytes": 7214
+        },
+        {
+          "path": ".github/workflows/qa-parakeet-smoke.yml",
+          "git_blob": "ddd0015ddc6080fffb8b431ef71d79eda1e444c7",
+          "bytes": 8070
+        },
+        {
+          "path": ".github/workflows/qa-pcm-audit.yml",
+          "git_blob": "11291a19f91e8fc0963fd04ed23c0d3ae8b56f20",
+          "bytes": 12331
+        },
+        {
+          "path": ".github/workflows/qa-precision-integrada.yml",
+          "git_blob": "44b7b4715778d1d0f0697568828ced4a631c1f4c",
+          "bytes": 8803
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob": "2be628aca85bba43ce7373c84ca8b8e22e6ed7ce",
+          "bytes": 1500
+        },
+        {
+          "path": "app/src/main/assets/licenses/NOTICE.txt",
+          "git_blob": "e6bd8798942a5cd761cdb0354afa53329cfac06b",
+          "bytes": 295
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/MainActivity.kt",
+          "git_blob": "d9d3337f4760f9485a14443a30c38a7ed205756a",
+          "bytes": 28755
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ParakeetOffline.kt",
+          "git_blob": "1c889e36aae54af248abd92760bb0172f922299d",
+          "bytes": 2738
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ProcessingRules.kt",
+          "git_blob": "e8977563b35734426fe377301e31fafd76833cb6",
+          "bytes": 1115
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ResultFileProvider.kt",
+          "git_blob": "4058f497107cd0408d2431e6ce950a7933ce338b",
+          "bytes": 2430
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt",
+          "git_blob": "d1d0e6d3dd5f3f18a90917145e386aae9ebdc877",
+          "bytes": 12799
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/TranscriptionService.kt",
+          "git_blob": "4426503fd76de49b9b14eb3ab074e2ffbe9ab1eb",
+          "bytes": 13218
+        },
+        {
+          "path": "app/src/main/res/drawable/brand_mark.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        },
+        {
+          "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+          "git_blob": "27c22cfb01b9f21621f045d083dc298a067a52de",
+          "bytes": 7703
+        },
+        {
+          "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+          "git_blob": "d8309da8d725fef68a42d5865b2dfb609a741beb",
+          "bytes": 4211
+        },
+        {
+          "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+          "git_blob": "e26d48d4de1f99e44a0e84fdc1b2c78a50f9f39d",
+          "bytes": 11775
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+          "git_blob": "4c46f5ef4374f1632f21bdbdd1dc02600d16504b",
+          "bytes": 22624
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "git_blob": "65c83fd0128001ea763765e1a3d1057d58a273c3",
+          "bytes": 36428
+        },
+        {
+          "path": "app/src/main/res/values-v27/styles.xml",
+          "git_blob": "63427809283b0c4b8797c3773f0f98943755d297",
+          "bytes": 580
+        },
+        {
+          "path": "app/src/main/res/values/styles.xml",
+          "git_blob": "2775de5abd8e36fcebdee640d1bb8715c9742938",
+          "bytes": 514
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ChunkerTest.kt",
+          "git_blob": "5f6b562f475f1a33bf6f91eeebfa1c830805e9cb",
+          "bytes": 2411
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ProcessingRulesTest.kt",
+          "git_blob": "0146adb832ea9ee790ab867800850c89e3f4b2b6",
+          "bytes": 2964
+        },
+        {
+          "path": "docs/DEPENDENCIAS.md",
+          "git_blob": "be721596653d380bb12ce4b8c753220b7a8613e7",
+          "bytes": 1414
+        },
+        {
+          "path": "docs/LICENCIAS_RELEASE.md",
+          "git_blob": "3269612c8911071ef501762c0dabc5aafb78fe77",
+          "bytes": 3009
+        },
+        {
+          "path": "docs/PROTOCOLO_CONTINUIDAD.md",
+          "git_blob": "084aba8d0af5e550723fd09814db31f96aa75b7d",
+          "bytes": 6718
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "git_blob": "258caffd4b7b09e5a3fbb18c5ccac786a5e8d625",
+          "bytes": 28671
+        },
+        {
+          "path": "docs/ROADMAP_PRECISION.md",
+          "git_blob": "6487fd9ef818ec6a9c5c6f8ed6b54d72cb7d5a45",
+          "bytes": 21538
+        },
+        {
+          "path": "qa/COORDINACION_ASTER_NEXO.md",
+          "git_blob": "2952de2b891d954133c5e46ba26ecebe3f046705",
+          "bytes": 12887
+        },
+        {
+          "path": "qa/M0_EVIDENCIA.md",
+          "git_blob": "23fdc0bd3d634e005eec4ba2899ef0f6dc08a802",
+          "bytes": 2944
+        },
+        {
+          "path": "qa/MATRIZ_QA.csv",
+          "git_blob": "2bd2576d8010be47e2cfdd63df6a87580bdd7c05",
+          "bytes": 4938
+        },
+        {
+          "path": "qa/PLAN_QA_REMOTO.md",
+          "git_blob": "2d0c730a64b648213e1f6335bbbecc321dbad901",
+          "bytes": 9594
+        },
+        {
+          "path": "qa/PRECISION_CONTINUIDAD.md",
+          "git_blob": "35e994b9ba65c2e52378aedef671f114dcdd6cc3",
+          "bytes": 40523
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.json",
+          "git_blob": "3911d6b372128e9cee86436eed6de8f27d9ebced",
+          "bytes": 3392
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.md",
+          "git_blob": "7ed63fcf50dbbd26a00488c969c0b60d18013364",
+          "bytes": 2291
+        },
+        {
+          "path": "qa/evidence/M1_AB_48803297286.json",
+          "git_blob": "850e68a995958de4772d0e65b6d07c51b9cc9e6a",
+          "bytes": 2867
+        },
+        {
+          "path": "qa/evidence/M1_BOUNDARY_48808404545.json",
+          "git_blob": "3a8fdb9aca01b77e057dad8e0bc3822278385235",
+          "bytes": 2398
+        },
+        {
+          "path": "qa/evidence/M1_REGRESSION_48819123992.json",
+          "git_blob": "236168ef2b24527525751c5cd6c9d0610ac11103",
+          "bytes": 4299
+        },
+        {
+          "path": "qa/evidence/M2_M3_COMPILE_48922958097.json",
+          "git_blob": "36ae64afe6c5501c009779e789dec66859ee6336",
+          "bytes": 911
+        },
+        {
+          "path": "qa/evidence/PREC03_48213931613_TEXT_RECHECK.json",
+          "git_blob": "42b6e9c2cf8a4befbb872724e3fc1d85d789a1e5",
+          "bytes": 2442
+        },
+        {
+          "path": "qa/evidence/PREC03_FLEURS_DEV_20261208.json",
+          "git_blob": "3300a6a3788591ad93a2aecfbe8fc863d5543a83",
+          "bytes": 8029
+        },
+        {
+          "path": "qa/evidence/PREC04_05_CHUNKER_HOST_20261211.json",
+          "git_blob": "c505d6cfb578f7e0f21a2f0db64de339410f4be3",
+          "bytes": 2321
+        },
+        {
+          "path": "qa/evidence/PREC04_48213931613_LOG_AUDIT.json",
+          "git_blob": "470da8824a3f3fb6a60673bf4d5673b441b59481",
+          "bytes": 2645
+        },
+        {
+          "path": "qa/evidence/PREC04_48799681723.json",
+          "git_blob": "0236cb833689634bc2376b3bb21850a75c5dbddd",
+          "bytes": 3181
+        },
+        {
+          "path": "qa/evidence/PREC06_07_BOUNDARY_HOST_20261211.json",
+          "git_blob": "d8f47c6727466ec7db7f1ef53d8510698b0735f8",
+          "bytes": 900
+        },
+        {
+          "path": "qa/evidence/PREC06_ADAPTIVE_48905045270.json",
+          "git_blob": "1bcb1455c966341b1225b6916907cec578323c76",
+          "bytes": 1833
+        },
+        {
+          "path": "qa/evidence/QA01_SEGMENT_REVIEW_20261211.json",
+          "git_blob": "c2318ab4b431da2ac1b97a4b31d5f03d72f9ed9c",
+          "bytes": 4201
+        },
+        {
+          "path": "qa/evidence/QA04_FIXTURES_HOST_20261211.json",
+          "git_blob": "aaa679b024cb2557d1a30b303ace3318b6f27eab",
+          "bytes": 2304
+        },
+        {
+          "path": "qa/evidence/QA06_09_OUTPUT_GATE_20261211.json",
+          "git_blob": "6fcdae768b64ebe00416986c69bf3996a721701f",
+          "bytes": 1453
+        },
+        {
+          "path": "qa/local/ChunkerHostCheck.kt",
+          "git_blob": "3dd7dc0bdf80ef784270ee8f2481984aa87e7584",
+          "bytes": 3163
+        },
+        {
+          "path": "qa/local/M1BoundaryHostCheck.kt",
+          "git_blob": "217648a89999dcd57e6eb10cff60714fd8a5df76",
+          "bytes": 3386
+        },
+        {
+          "path": "qa/local/README.md",
+          "git_blob": "87bd9a5144255c8f71eb54603072fa323739abf0",
+          "bytes": 5216
+        },
+        {
+          "path": "qa/local/benchmark.py",
+          "git_blob": "004b167c83bb46569d4b7fb10e613feb5489408d",
+          "bytes": 5360
+        },
+        {
+          "path": "qa/local/boundary_gate.py",
+          "git_blob": "260a18ceff776742119aafa5ed7c38a0b09bec83",
+          "bytes": 3639
+        },
+        {
+          "path": "qa/local/chunker_host_check.py",
+          "git_blob": "56605d7c1bd9c563767e88cbd0b225ab8f2110ca",
+          "bytes": 2011
+        },
+        {
+          "path": "qa/local/fleurs_gate.py",
+          "git_blob": "e12c42ebcfb9510b4425a99b94cf71dc86154cf2",
+          "bytes": 2683
+        },
+        {
+          "path": "qa/local/fleurs_reference.py",
+          "git_blob": "b82cd32e1af184c0c1edf3ab3abed72cbf0217e8",
+          "bytes": 3815
+        },
+        {
+          "path": "qa/local/float_patch.py",
+          "git_blob": "3887e1e24401601676fe22154c47f36999ba6a8f",
+          "bytes": 1471
+        },
+        {
+          "path": "qa/local/m1_ab.py",
+          "git_blob": "a792302317a625c0da65b0a2ffd554b16b5110da",
+          "bytes": 8026
+        },
+        {
+          "path": "qa/local/m1_fixtures.py",
+          "git_blob": "a7655a00c0dbe3d60f4833cd21c1ec797c0d2d92",
+          "bytes": 4995
+        },
+        {
+          "path": "qa/local/media_gate.py",
+          "git_blob": "d110d48fda5b047e5b30af2b6ad28e14a3821183",
+          "bytes": 14878
+        },
+        {
+          "path": "qa/local/output_gate.py",
+          "git_blob": "eda577c6123444f503b6c93e4e83378fe4cfac52",
+          "bytes": 5170
+        },
+        {
+          "path": "qa/local/pcm_audit.py",
+          "git_blob": "d6e8d14d814263fef0a81964a7f2acae71fecdff",
+          "bytes": 5987
+        },
+        {
+          "path": "qa/local/pcm_compare.py",
+          "git_blob": "0c6b140dd293d8645468d349c1df0fe50bbeadc9",
+          "bytes": 4540
+        },
+        {
+          "path": "qa/local/qa01_segment_review.py",
+          "git_blob": "c9523499bb2b960c6cf54914ee9b67a824ec1cdc",
+          "bytes": 4975
+        },
+        {
+          "path": "qa/local/rebuild_fleurs.py",
+          "git_blob": "69fe0ee91280ce50071b806cb2e7dd8c41e36c77",
+          "bytes": 5197
+        },
+        {
+          "path": "qa/local/result_gate.py",
+          "git_blob": "52f56be189d7d4329e2894e42094d72763c7997f",
+          "bytes": 1210
+        },
+        {
+          "path": "qa/local/test_boundary_gate.py",
+          "git_blob": "f4b47d9907ec91b08d9bec5a206b6e597b1e57e8",
+          "bytes": 1803
+        },
+        {
+          "path": "qa/local/test_conversor.py",
+          "git_blob": "9103b0622f5fe4ff574450f5c327f3af1ea3a083",
+          "bytes": 5605
+        },
+        {
+          "path": "qa/local/test_fleurs_gate.py",
+          "git_blob": "dca198e929c73e5d082ac9cd0bd45ec881c16186",
+          "bytes": 3212
+        },
+        {
+          "path": "qa/local/test_float_patch.py",
+          "git_blob": "ebc008f765abb239cae54a69cd3a074210e9055e",
+          "bytes": 1417
+        },
+        {
+          "path": "qa/local/test_gradle_retry.py",
+          "git_blob": "6f8cdf347c89db122fa8b5ca2197c88f88927ba0",
+          "bytes": 1644
+        },
+        {
+          "path": "qa/local/test_m1_ab.py",
+          "git_blob": "3c6a1bfb6ea4c55481db82f24c295ae64bf1dd25",
+          "bytes": 3069
+        },
+        {
+          "path": "qa/local/test_output_gate.py",
+          "git_blob": "4c9438537ec7d941e22bbe45581012570930a2fb",
+          "bytes": 3011
+        },
+        {
+          "path": "qa/local/test_pcm_audit.py",
+          "git_blob": "124cd469033c4bbd4c89d3a774b270de80099900",
+          "bytes": 3897
+        },
+        {
+          "path": "qa/local/test_pcm_compare.py",
+          "git_blob": "958bbfbe1d4d24bbdb7d37f2449149bd880a0af1",
+          "bytes": 1618
+        },
+        {
+          "path": "qa/local/test_rebuild_fleurs.py",
+          "git_blob": "82631afb8c2c0cc338ba58ab39cd5380a0af386e",
+          "bytes": 1610
+        },
+        {
+          "path": "qa/local/test_result_gate.py",
+          "git_blob": "bad5d5ce55b1e1c2bc57f3b694dc6bb87cb4c468",
+          "bytes": 1706
+        },
+        {
+          "path": "qa/local/test_uri_gate.py",
+          "git_blob": "09b270a8894b93caf06de7369e93bef9e387de3f",
+          "bytes": 2152
+        },
+        {
+          "path": "qa/local/uri_gate.py",
+          "git_blob": "ab1bb395c0786bb8fdb5f136413e02d5e25232e3",
+          "bytes": 1236
+        },
+        {
+          "path": "qa/remote/M1AbRunner.java",
+          "git_blob": "316f93a5a9768278d8ebda495c9ef63ace322256",
+          "bytes": 8159
+        },
+        {
+          "path": "qa/remote/M1BoundaryRunner.java",
+          "git_blob": "7339a1fa7855322daff827ae43463035c1c16e21",
+          "bytes": 8443
+        },
+        {
+          "path": "qa/remote/ParakeetSmokeRunner.java",
+          "git_blob": "739d00a5802b2a4dea17dcc3090413bbfa650f19",
+          "bytes": 2956
+        },
+        {
+          "path": "qa/remote/PcmAuditRunner.java",
+          "git_blob": "552da48de10d9385766b82f74becada594ab82d8",
+          "bytes": 4695
+        },
+        {
+          "path": "qa/remote/gradle-retry.sh",
+          "git_blob": "c6fcd9333590be7055e5b89c0358b3b4eb3a3715",
+          "bytes": 455
+        },
+        {
+          "path": "qa/remote/prepare-m1-ab.sh",
+          "git_blob": "214a4e341929d65c6cf81abef66e3b07a8349683",
+          "bytes": 3183
+        },
+        {
+          "path": "qa/remote/prepare-m1-boundary.sh",
+          "git_blob": "bd3f4f71ee4cd46bd9361a2f309e41ec27d65387",
+          "bytes": 844
+        },
+        {
+          "path": "qa/remote/prepare-pcm.sh",
+          "git_blob": "eabaf06eee696778fa7553d364129cd0ea85d914",
+          "bytes": 1958
+        },
+        {
+          "path": "qa/remote/prepare-smoke.sh",
+          "git_blob": "b0ce4b8b202ad424ac0abc0900e5a1d1f85e8c7e",
+          "bytes": 4058
+        },
+        {
+          "path": "qa/remote/reserve-space.sh",
+          "git_blob": "95516187e384a5c0886005fe0e278f0f59e5687f",
+          "bytes": 1521
+        },
+        {
+          "path": "qa/remote/run-m1-ab.sh",
+          "git_blob": "fb39393b3c1063fc4846c5492c5ba4fcc5bd52f5",
+          "bytes": 2332
+        },
+        {
+          "path": "qa/remote/run-m1-boundary.sh",
+          "git_blob": "1cd0fd071f7d92735ee880f328125f07ac11f2f7",
+          "bytes": 1936
+        },
+        {
+          "path": "qa/verificar_build_limpio.py",
+          "git_blob": "87235dfe546dde10188650613ebadaf1d928cb1a",
+          "bytes": 5871
+        },
+        {
+          "path": "site/index.html",
+          "git_blob": "d51fbedfcaed8ddb921816ce8afb8b94517ac431",
+          "bytes": 2299
+        },
+        {
+          "path": "site/logo.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        }
+      ]
+    },
+    "m1": {
+      "commit": "1599a72343384c3287bab983baca56cd0829c769",
+      "files": [
+        {
+          "path": ".github/workflows/android-ci.yml",
+          "git_blob": "cc0af6cee6e4979e22fe76c51c6bc49861acbc48",
+          "bytes": 3436
+        },
+        {
+          "path": ".github/workflows/qa-arm-translation.yml",
+          "git_blob": "20479019baa57ad3d1b88a65cfeb9b7413e87e97",
+          "bytes": 3961
+        },
+        {
+          "path": ".github/workflows/qa-arm64-preflight.yml",
+          "git_blob": "600ed556577a789099b3507cfe76d13a59318a25",
+          "bytes": 2697
+        },
+        {
+          "path": ".github/workflows/qa-fleurs-baseline.yml",
+          "git_blob": "75e1b2adc14af629c85c0cbe130ab935a5258dec",
+          "bytes": 11294
+        },
+        {
+          "path": ".github/workflows/qa-m1-ab.yml",
+          "git_blob": "d3a37cb7cfc9e25bc8fd8edc51212bd91744a087",
+          "bytes": 7211
+        },
+        {
+          "path": ".github/workflows/qa-m1-boundary.yml",
+          "git_blob": "bcf426e551ede6e4b0979a9429a1ca0f7565d88f",
+          "bytes": 7214
+        },
+        {
+          "path": ".github/workflows/qa-parakeet-smoke.yml",
+          "git_blob": "ddd0015ddc6080fffb8b431ef71d79eda1e444c7",
+          "bytes": 8070
+        },
+        {
+          "path": ".github/workflows/qa-pcm-audit.yml",
+          "git_blob": "11291a19f91e8fc0963fd04ed23c0d3ae8b56f20",
+          "bytes": 12331
+        },
+        {
+          "path": ".github/workflows/qa-precision-integrada.yml",
+          "git_blob": "44b7b4715778d1d0f0697568828ced4a631c1f4c",
+          "bytes": 8803
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob": "2be628aca85bba43ce7373c84ca8b8e22e6ed7ce",
+          "bytes": 1500
+        },
+        {
+          "path": "app/src/main/assets/licenses/NOTICE.txt",
+          "git_blob": "e6bd8798942a5cd761cdb0354afa53329cfac06b",
+          "bytes": 295
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt",
+          "git_blob": "27291e3ea8ff5dcf8181dc89402e9698c3503471",
+          "bytes": 1456
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/AntialiasDownsampler.kt",
+          "git_blob": "0c0ec7ae83c79b9f73b9cd5a76c8d109795eb48f",
+          "bytes": 2678
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/MainActivity.kt",
+          "git_blob": "d9d3337f4760f9485a14443a30c38a7ed205756a",
+          "bytes": 28755
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ParakeetOffline.kt",
+          "git_blob": "1c889e36aae54af248abd92760bb0172f922299d",
+          "bytes": 2738
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ProcessingRules.kt",
+          "git_blob": "e8977563b35734426fe377301e31fafd76833cb6",
+          "bytes": 1115
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/RecognitionText.kt",
+          "git_blob": "cdf13e1108a71db6e3b46ec9971bfb1ba9743c2d",
+          "bytes": 1058
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ResultFileProvider.kt",
+          "git_blob": "4058f497107cd0408d2431e6ce950a7933ce338b",
+          "bytes": 2430
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt",
+          "git_blob": "2b474f26d28b5afa48bb241cc7cbf190f81fdf3d",
+          "bytes": 13098
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/TranscriptionService.kt",
+          "git_blob": "4cfff6ebf2cef1b9021c3ce9f72fdff75efa0f55",
+          "bytes": 13563
+        },
+        {
+          "path": "app/src/main/res/drawable/brand_mark.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        },
+        {
+          "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+          "git_blob": "27c22cfb01b9f21621f045d083dc298a067a52de",
+          "bytes": 7703
+        },
+        {
+          "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+          "git_blob": "d8309da8d725fef68a42d5865b2dfb609a741beb",
+          "bytes": 4211
+        },
+        {
+          "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+          "git_blob": "e26d48d4de1f99e44a0e84fdc1b2c78a50f9f39d",
+          "bytes": 11775
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+          "git_blob": "4c46f5ef4374f1632f21bdbdd1dc02600d16504b",
+          "bytes": 22624
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "git_blob": "65c83fd0128001ea763765e1a3d1057d58a273c3",
+          "bytes": 36428
+        },
+        {
+          "path": "app/src/main/res/values-v27/styles.xml",
+          "git_blob": "63427809283b0c4b8797c3773f0f98943755d297",
+          "bytes": 580
+        },
+        {
+          "path": "app/src/main/res/values/styles.xml",
+          "git_blob": "2775de5abd8e36fcebdee640d1bb8715c9742938",
+          "bytes": 514
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ChunkerTest.kt",
+          "git_blob": "5f6b562f475f1a33bf6f91eeebfa1c830805e9cb",
+          "bytes": 2411
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ProcessingRulesTest.kt",
+          "git_blob": "0146adb832ea9ee790ab867800850c89e3f4b2b6",
+          "bytes": 2964
+        },
+        {
+          "path": "docs/DEPENDENCIAS.md",
+          "git_blob": "be721596653d380bb12ce4b8c753220b7a8613e7",
+          "bytes": 1414
+        },
+        {
+          "path": "docs/LICENCIAS_RELEASE.md",
+          "git_blob": "3269612c8911071ef501762c0dabc5aafb78fe77",
+          "bytes": 3009
+        },
+        {
+          "path": "docs/PROTOCOLO_CONTINUIDAD.md",
+          "git_blob": "084aba8d0af5e550723fd09814db31f96aa75b7d",
+          "bytes": 6718
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "git_blob": "ffd1fa2cb1727163c222f7aa4637f039485e67ba",
+          "bytes": 23603
+        },
+        {
+          "path": "docs/ROADMAP_PRECISION.md",
+          "git_blob": "6487fd9ef818ec6a9c5c6f8ed6b54d72cb7d5a45",
+          "bytes": 21538
+        },
+        {
+          "path": "qa/COORDINACION_ASTER_NEXO.md",
+          "git_blob": "eea644c0f161a22cc95257595458b18adba1d5ea",
+          "bytes": 7819
+        },
+        {
+          "path": "qa/M0_EVIDENCIA.md",
+          "git_blob": "23fdc0bd3d634e005eec4ba2899ef0f6dc08a802",
+          "bytes": 2944
+        },
+        {
+          "path": "qa/M1_ADAPTIVE_DELIVERY.md",
+          "git_blob": "790e3e16a58510771583605adb2bbcc12d529fad",
+          "bytes": 1102
+        },
+        {
+          "path": "qa/MATRIZ_QA.csv",
+          "git_blob": "2bd2576d8010be47e2cfdd63df6a87580bdd7c05",
+          "bytes": 4938
+        },
+        {
+          "path": "qa/PLAN_QA_REMOTO.md",
+          "git_blob": "2d0c730a64b648213e1f6335bbbecc321dbad901",
+          "bytes": 9594
+        },
+        {
+          "path": "qa/PRECISION_CONTINUIDAD.md",
+          "git_blob": "35e994b9ba65c2e52378aedef671f114dcdd6cc3",
+          "bytes": 40523
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.json",
+          "git_blob": "3911d6b372128e9cee86436eed6de8f27d9ebced",
+          "bytes": 3392
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.md",
+          "git_blob": "7ed63fcf50dbbd26a00488c969c0b60d18013364",
+          "bytes": 2291
+        },
+        {
+          "path": "qa/evidence/M1_AB_48803297286.json",
+          "git_blob": "850e68a995958de4772d0e65b6d07c51b9cc9e6a",
+          "bytes": 2867
+        },
+        {
+          "path": "qa/evidence/M1_BOUNDARY_48808404545.json",
+          "git_blob": "3a8fdb9aca01b77e057dad8e0bc3822278385235",
+          "bytes": 2398
+        },
+        {
+          "path": "qa/evidence/M1_REGRESSION_48819123992.json",
+          "git_blob": "236168ef2b24527525751c5cd6c9d0610ac11103",
+          "bytes": 4299
+        },
+        {
+          "path": "qa/evidence/PREC03_48213931613_TEXT_RECHECK.json",
+          "git_blob": "42b6e9c2cf8a4befbb872724e3fc1d85d789a1e5",
+          "bytes": 2442
+        },
+        {
+          "path": "qa/evidence/PREC03_FLEURS_DEV_20261208.json",
+          "git_blob": "3300a6a3788591ad93a2aecfbe8fc863d5543a83",
+          "bytes": 8029
+        },
+        {
+          "path": "qa/evidence/PREC04_05_CHUNKER_HOST_20261211.json",
+          "git_blob": "c505d6cfb578f7e0f21a2f0db64de339410f4be3",
+          "bytes": 2321
+        },
+        {
+          "path": "qa/evidence/PREC04_48213931613_LOG_AUDIT.json",
+          "git_blob": "470da8824a3f3fb6a60673bf4d5673b441b59481",
+          "bytes": 2645
+        },
+        {
+          "path": "qa/evidence/PREC04_48799681723.json",
+          "git_blob": "0236cb833689634bc2376b3bb21850a75c5dbddd",
+          "bytes": 3181
+        },
+        {
+          "path": "qa/evidence/PREC06_07_BOUNDARY_HOST_20261211.json",
+          "git_blob": "d8f47c6727466ec7db7f1ef53d8510698b0735f8",
+          "bytes": 900
+        },
+        {
+          "path": "qa/evidence/PREC06_ADAPTIVE_48905045270.json",
+          "git_blob": "1bcb1455c966341b1225b6916907cec578323c76",
+          "bytes": 1833
+        },
+        {
+          "path": "qa/evidence/QA01_SEGMENT_REVIEW_20261211.json",
+          "git_blob": "c2318ab4b431da2ac1b97a4b31d5f03d72f9ed9c",
+          "bytes": 4201
+        },
+        {
+          "path": "qa/evidence/QA04_FIXTURES_HOST_20261211.json",
+          "git_blob": "aaa679b024cb2557d1a30b303ace3318b6f27eab",
+          "bytes": 2304
+        },
+        {
+          "path": "qa/evidence/QA06_09_OUTPUT_GATE_20261211.json",
+          "git_blob": "6fcdae768b64ebe00416986c69bf3996a721701f",
+          "bytes": 1453
+        },
+        {
+          "path": "qa/local/ChunkerHostCheck.kt",
+          "git_blob": "3dd7dc0bdf80ef784270ee8f2481984aa87e7584",
+          "bytes": 3163
+        },
+        {
+          "path": "qa/local/M1BoundaryHostCheck.kt",
+          "git_blob": "217648a89999dcd57e6eb10cff60714fd8a5df76",
+          "bytes": 3386
+        },
+        {
+          "path": "qa/local/README.md",
+          "git_blob": "87bd9a5144255c8f71eb54603072fa323739abf0",
+          "bytes": 5216
+        },
+        {
+          "path": "qa/local/benchmark.py",
+          "git_blob": "004b167c83bb46569d4b7fb10e613feb5489408d",
+          "bytes": 5360
+        },
+        {
+          "path": "qa/local/boundary_gate.py",
+          "git_blob": "260a18ceff776742119aafa5ed7c38a0b09bec83",
+          "bytes": 3639
+        },
+        {
+          "path": "qa/local/chunker_host_check.py",
+          "git_blob": "56605d7c1bd9c563767e88cbd0b225ab8f2110ca",
+          "bytes": 2011
+        },
+        {
+          "path": "qa/local/fleurs_gate.py",
+          "git_blob": "e12c42ebcfb9510b4425a99b94cf71dc86154cf2",
+          "bytes": 2683
+        },
+        {
+          "path": "qa/local/fleurs_reference.py",
+          "git_blob": "b82cd32e1af184c0c1edf3ab3abed72cbf0217e8",
+          "bytes": 3815
+        },
+        {
+          "path": "qa/local/float_patch.py",
+          "git_blob": "3887e1e24401601676fe22154c47f36999ba6a8f",
+          "bytes": 1471
+        },
+        {
+          "path": "qa/local/m1_ab.py",
+          "git_blob": "a792302317a625c0da65b0a2ffd554b16b5110da",
+          "bytes": 8026
+        },
+        {
+          "path": "qa/local/m1_fixtures.py",
+          "git_blob": "a7655a00c0dbe3d60f4833cd21c1ec797c0d2d92",
+          "bytes": 4995
+        },
+        {
+          "path": "qa/local/m1_regression_gate.py",
+          "git_blob": "6637bf7489e7a9c1fa4c9947e91949ece4ef3d9f",
+          "bytes": 2916
+        },
+        {
+          "path": "qa/local/media_gate.py",
+          "git_blob": "d110d48fda5b047e5b30af2b6ad28e14a3821183",
+          "bytes": 14878
+        },
+        {
+          "path": "qa/local/output_gate.py",
+          "git_blob": "eda577c6123444f503b6c93e4e83378fe4cfac52",
+          "bytes": 5170
+        },
+        {
+          "path": "qa/local/pcm_audit.py",
+          "git_blob": "d6e8d14d814263fef0a81964a7f2acae71fecdff",
+          "bytes": 5987
+        },
+        {
+          "path": "qa/local/pcm_compare.py",
+          "git_blob": "0c6b140dd293d8645468d349c1df0fe50bbeadc9",
+          "bytes": 4540
+        },
+        {
+          "path": "qa/local/qa01_segment_review.py",
+          "git_blob": "c9523499bb2b960c6cf54914ee9b67a824ec1cdc",
+          "bytes": 4975
+        },
+        {
+          "path": "qa/local/rebuild_fleurs.py",
+          "git_blob": "69fe0ee91280ce50071b806cb2e7dd8c41e36c77",
+          "bytes": 5197
+        },
+        {
+          "path": "qa/local/result_gate.py",
+          "git_blob": "52f56be189d7d4329e2894e42094d72763c7997f",
+          "bytes": 1210
+        },
+        {
+          "path": "qa/local/test_boundary_gate.py",
+          "git_blob": "f4b47d9907ec91b08d9bec5a206b6e597b1e57e8",
+          "bytes": 1803
+        },
+        {
+          "path": "qa/local/test_conversor.py",
+          "git_blob": "9103b0622f5fe4ff574450f5c327f3af1ea3a083",
+          "bytes": 5605
+        },
+        {
+          "path": "qa/local/test_fleurs_gate.py",
+          "git_blob": "dca198e929c73e5d082ac9cd0bd45ec881c16186",
+          "bytes": 3212
+        },
+        {
+          "path": "qa/local/test_float_patch.py",
+          "git_blob": "ebc008f765abb239cae54a69cd3a074210e9055e",
+          "bytes": 1417
+        },
+        {
+          "path": "qa/local/test_gradle_retry.py",
+          "git_blob": "6f8cdf347c89db122fa8b5ca2197c88f88927ba0",
+          "bytes": 1644
+        },
+        {
+          "path": "qa/local/test_m1_ab.py",
+          "git_blob": "3c6a1bfb6ea4c55481db82f24c295ae64bf1dd25",
+          "bytes": 3069
+        },
+        {
+          "path": "qa/local/test_m1_regression_gate.py",
+          "git_blob": "30109b574fe87e71814568361b28a081f88bd81c",
+          "bytes": 1632
+        },
+        {
+          "path": "qa/local/test_output_gate.py",
+          "git_blob": "4c9438537ec7d941e22bbe45581012570930a2fb",
+          "bytes": 3011
+        },
+        {
+          "path": "qa/local/test_pcm_audit.py",
+          "git_blob": "124cd469033c4bbd4c89d3a774b270de80099900",
+          "bytes": 3897
+        },
+        {
+          "path": "qa/local/test_pcm_compare.py",
+          "git_blob": "958bbfbe1d4d24bbdb7d37f2449149bd880a0af1",
+          "bytes": 1618
+        },
+        {
+          "path": "qa/local/test_rebuild_fleurs.py",
+          "git_blob": "82631afb8c2c0cc338ba58ab39cd5380a0af386e",
+          "bytes": 1610
+        },
+        {
+          "path": "qa/local/test_result_gate.py",
+          "git_blob": "bad5d5ce55b1e1c2bc57f3b694dc6bb87cb4c468",
+          "bytes": 1706
+        },
+        {
+          "path": "qa/local/test_uri_gate.py",
+          "git_blob": "09b270a8894b93caf06de7369e93bef9e387de3f",
+          "bytes": 2152
+        },
+        {
+          "path": "qa/local/uri_gate.py",
+          "git_blob": "ab1bb395c0786bb8fdb5f136413e02d5e25232e3",
+          "bytes": 1236
+        },
+        {
+          "path": "qa/remote/M1AbRunner.java",
+          "git_blob": "316f93a5a9768278d8ebda495c9ef63ace322256",
+          "bytes": 8159
+        },
+        {
+          "path": "qa/remote/M1BoundaryRunner.java",
+          "git_blob": "7339a1fa7855322daff827ae43463035c1c16e21",
+          "bytes": 8443
+        },
+        {
+          "path": "qa/remote/ParakeetSmokeRunner.java",
+          "git_blob": "739d00a5802b2a4dea17dcc3090413bbfa650f19",
+          "bytes": 2956
+        },
+        {
+          "path": "qa/remote/PcmAuditRunner.java",
+          "git_blob": "552da48de10d9385766b82f74becada594ab82d8",
+          "bytes": 4695
+        },
+        {
+          "path": "qa/remote/gradle-retry.sh",
+          "git_blob": "c6fcd9333590be7055e5b89c0358b3b4eb3a3715",
+          "bytes": 455
+        },
+        {
+          "path": "qa/remote/prepare-m1-ab.sh",
+          "git_blob": "214a4e341929d65c6cf81abef66e3b07a8349683",
+          "bytes": 3183
+        },
+        {
+          "path": "qa/remote/prepare-m1-boundary.sh",
+          "git_blob": "bd3f4f71ee4cd46bd9361a2f309e41ec27d65387",
+          "bytes": 844
+        },
+        {
+          "path": "qa/remote/prepare-pcm.sh",
+          "git_blob": "eabaf06eee696778fa7553d364129cd0ea85d914",
+          "bytes": 1958
+        },
+        {
+          "path": "qa/remote/prepare-smoke.sh",
+          "git_blob": "c9cdb9cca87b83b1f1d0c4b39fb8f7f30397656a",
+          "bytes": 5093
+        },
+        {
+          "path": "qa/remote/reserve-space.sh",
+          "git_blob": "95516187e384a5c0886005fe0e278f0f59e5687f",
+          "bytes": 1521
+        },
+        {
+          "path": "qa/remote/run-m1-ab.sh",
+          "git_blob": "fb39393b3c1063fc4846c5492c5ba4fcc5bd52f5",
+          "bytes": 2332
+        },
+        {
+          "path": "qa/remote/run-m1-boundary.sh",
+          "git_blob": "1cd0fd071f7d92735ee880f328125f07ac11f2f7",
+          "bytes": 1936
+        },
+        {
+          "path": "qa/verificar_build_limpio.py",
+          "git_blob": "87235dfe546dde10188650613ebadaf1d928cb1a",
+          "bytes": 5871
+        },
+        {
+          "path": "site/index.html",
+          "git_blob": "d51fbedfcaed8ddb921816ce8afb8b94517ac431",
+          "bytes": 2299
+        },
+        {
+          "path": "site/logo.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        }
+      ]
+    },
+    "m2_m4": {
+      "commit": "d6e115e38cd1d975fbbebc6d00cac86d7ba593c7",
+      "files": [
+        {
+          "path": ".github/workflows/android-ci.yml",
+          "git_blob": "cc0af6cee6e4979e22fe76c51c6bc49861acbc48",
+          "bytes": 3436
+        },
+        {
+          "path": ".github/workflows/qa-arm-translation.yml",
+          "git_blob": "20479019baa57ad3d1b88a65cfeb9b7413e87e97",
+          "bytes": 3961
+        },
+        {
+          "path": ".github/workflows/qa-arm64-preflight.yml",
+          "git_blob": "600ed556577a789099b3507cfe76d13a59318a25",
+          "bytes": 2697
+        },
+        {
+          "path": ".github/workflows/qa-fleurs-baseline.yml",
+          "git_blob": "a6c1eb01d3d938c872a44e472b1273686b1fccc9",
+          "bytes": 11064
+        },
+        {
+          "path": ".github/workflows/qa-m1-ab.yml",
+          "git_blob": "d3a37cb7cfc9e25bc8fd8edc51212bd91744a087",
+          "bytes": 7211
+        },
+        {
+          "path": ".github/workflows/qa-m1-boundary.yml",
+          "git_blob": "bcf426e551ede6e4b0979a9429a1ca0f7565d88f",
+          "bytes": 7214
+        },
+        {
+          "path": ".github/workflows/qa-parakeet-smoke.yml",
+          "git_blob": "ddd0015ddc6080fffb8b431ef71d79eda1e444c7",
+          "bytes": 8070
+        },
+        {
+          "path": ".github/workflows/qa-pcm-audit.yml",
+          "git_blob": "11291a19f91e8fc0963fd04ed23c0d3ae8b56f20",
+          "bytes": 12331
+        },
+        {
+          "path": ".github/workflows/qa-precision-integrada.yml",
+          "git_blob": "44b7b4715778d1d0f0697568828ced4a631c1f4c",
+          "bytes": 8803
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob": "9028cf7ef0521cb5d6c7546a06eac50f6d4c0e23",
+          "bytes": 2167
+        },
+        {
+          "path": "app/src/main/assets/licenses/NOTICE.txt",
+          "git_blob": "e6bd8798942a5cd761cdb0354afa53329cfac06b",
+          "bytes": 295
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/AacFallback.kt",
+          "git_blob": "d163f8f86b848be48ab653be3c6d9d351c7b2ac3",
+          "bytes": 6953
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/AudioOutput.kt",
+          "git_blob": "4b53d2f86e94d3a1e6a51c8af4aacefdd664c3c9",
+          "bytes": 3206
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/DriveImportActivity.kt",
+          "git_blob": "05e7d2724218a4f30a0bcdb66db129e69a47b9e6",
+          "bytes": 4576
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/DriveLink.kt",
+          "git_blob": "ef3aa0e151f61836295774d21b81276a6396154c",
+          "bytes": 2102
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/DriveSourceProvider.kt",
+          "git_blob": "c9e706b417330d0c9f03a129b0ad2802759ae3a3",
+          "bytes": 2284
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ExecutionLease.kt",
+          "git_blob": "8e889c146a15c13bf3a8582174df027be88a6898",
+          "bytes": 539
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/MainActivity.kt",
+          "git_blob": "5f9828d2be70bcf99a52ab0968d6653eda3dda8e",
+          "bytes": 31148
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ModelCacheStorage.kt",
+          "git_blob": "c75598c3f5540c64314320fcc63ca98e8b2f3747",
+          "bytes": 3315
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/OutputStorage.kt",
+          "git_blob": "6339379a6acf62c2d68b36ce602a010ee2d24c4a",
+          "bytes": 4658
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ParakeetOffline.kt",
+          "git_blob": "166218991432c53202fb827105779a4cb93c7d15",
+          "bytes": 2109
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/PersistentJobQueue.kt",
+          "git_blob": "0a36c48b0fa1c92642554231f49c439235bd86fa",
+          "bytes": 8184
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ProcessingRules.kt",
+          "git_blob": "e8977563b35734426fe377301e31fafd76833cb6",
+          "bytes": 1115
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/PublicDriveImporter.kt",
+          "git_blob": "a17fafd4a3cb2137a522203856d34fcfb5c3c85e",
+          "bytes": 11831
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/QueueActivity.kt",
+          "git_blob": "726af8ea79b3826909e3ec77a6e058c8b158d09c",
+          "bytes": 13638
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/QueueDocumentImporter.kt",
+          "git_blob": "4ee4efeb854998a9c5130ac2357452c4335095a6",
+          "bytes": 6188
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/QueueService.kt",
+          "git_blob": "9d16aa175615391b5249b334a1b5c290003fa873",
+          "bytes": 6312
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/QueuedJobProcessor.kt",
+          "git_blob": "41b5a046b3da7fcf1925992528e179f194e14eab",
+          "bytes": 6380
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/ResultFileProvider.kt",
+          "git_blob": "4058f497107cd0408d2431e6ce950a7933ce338b",
+          "bytes": 2430
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt",
+          "git_blob": "d1d0e6d3dd5f3f18a90917145e386aae9ebdc877",
+          "bytes": 12799
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/TranscriptionJournal.kt",
+          "git_blob": "7d281f5981e80b1a730abf43653df5a118a9f7be",
+          "bytes": 5328
+        },
+        {
+          "path": "app/src/main/java/com/conversor/clases/TranscriptionService.kt",
+          "git_blob": "72e3006d0df1eff349e832872f0edd51a9cf0891",
+          "bytes": 19488
+        },
+        {
+          "path": "app/src/main/res/drawable/brand_mark.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        },
+        {
+          "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+          "git_blob": "27c22cfb01b9f21621f045d083dc298a067a52de",
+          "bytes": 7703
+        },
+        {
+          "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+          "git_blob": "d8309da8d725fef68a42d5865b2dfb609a741beb",
+          "bytes": 4211
+        },
+        {
+          "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+          "git_blob": "e26d48d4de1f99e44a0e84fdc1b2c78a50f9f39d",
+          "bytes": 11775
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+          "git_blob": "4c46f5ef4374f1632f21bdbdd1dc02600d16504b",
+          "bytes": 22624
+        },
+        {
+          "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "git_blob": "65c83fd0128001ea763765e1a3d1057d58a273c3",
+          "bytes": 36428
+        },
+        {
+          "path": "app/src/main/res/values-v27/styles.xml",
+          "git_blob": "63427809283b0c4b8797c3773f0f98943755d297",
+          "bytes": 580
+        },
+        {
+          "path": "app/src/main/res/values/styles.xml",
+          "git_blob": "2775de5abd8e36fcebdee640d1bb8715c9742938",
+          "bytes": 514
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/AacFallbackTest.kt",
+          "git_blob": "4edd8fa7b241d7c2b7a54a7d1c9b84555a8d2f77",
+          "bytes": 1257
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ChunkerTest.kt",
+          "git_blob": "5f6b562f475f1a33bf6f91eeebfa1c830805e9cb",
+          "bytes": 2411
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/DriveLinkTest.kt",
+          "git_blob": "1281fbb9709dbd17188ff63269b1b051f7e6905d",
+          "bytes": 1098
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ModelCacheStorageTest.kt",
+          "git_blob": "d75835c69b37e4772e0c99c5c6fd00d56d9cb11f",
+          "bytes": 4263
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/OutputStorageTest.kt",
+          "git_blob": "d2417788c37c142f3c69668689d6e49615286b5b",
+          "bytes": 6673
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/ProcessingRulesTest.kt",
+          "git_blob": "0146adb832ea9ee790ab867800850c89e3f4b2b6",
+          "bytes": 2964
+        },
+        {
+          "path": "app/src/test/java/com/conversor/clases/TranscriptionJournalTest.kt",
+          "git_blob": "8c4555868d9a89ad8ac5616466e627dcdfe036ed",
+          "bytes": 4904
+        },
+        {
+          "path": "docs/DEPENDENCIAS.md",
+          "git_blob": "be721596653d380bb12ce4b8c753220b7a8613e7",
+          "bytes": 1414
+        },
+        {
+          "path": "docs/LICENCIAS_RELEASE.md",
+          "git_blob": "3269612c8911071ef501762c0dabc5aafb78fe77",
+          "bytes": 3009
+        },
+        {
+          "path": "docs/PROTOCOLO_CONTINUIDAD.md",
+          "git_blob": "597a0e1d165832a32061d7be2bafd854507a16fb",
+          "bytes": 4616
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "git_blob": "9bd314666c2b7f6d69c3c023df297e9d50a5253a",
+          "bytes": 21501
+        },
+        {
+          "path": "docs/ROADMAP_PRECISION.md",
+          "git_blob": "6487fd9ef818ec6a9c5c6f8ed6b54d72cb7d5a45",
+          "bytes": 21538
+        },
+        {
+          "path": "qa/COORDINACION_ASTER_NEXO.md",
+          "git_blob": "4ffb3baeaf9b39bdf9d9e2321705ef0b6ec397f6",
+          "bytes": 5717
+        },
+        {
+          "path": "qa/M0_EVIDENCIA.md",
+          "git_blob": "23fdc0bd3d634e005eec4ba2899ef0f6dc08a802",
+          "bytes": 2944
+        },
+        {
+          "path": "qa/M2_M3_DELIVERY_CANDIDATE.md",
+          "git_blob": "c971a44cb1415182b028eaf288ded4a326ad4291",
+          "bytes": 1788
+        },
+        {
+          "path": "qa/MATRIZ_QA.csv",
+          "git_blob": "2bd2576d8010be47e2cfdd63df6a87580bdd7c05",
+          "bytes": 4938
+        },
+        {
+          "path": "qa/PLAN_QA_REMOTO.md",
+          "git_blob": "2d0c730a64b648213e1f6335bbbecc321dbad901",
+          "bytes": 9594
+        },
+        {
+          "path": "qa/PRECISION_CONTINUIDAD.md",
+          "git_blob": "ee12c9573f624a0b0b00c580a4663eb2b064f13b",
+          "bytes": 39746
+        },
+        {
+          "path": "qa/QA08_QA15_AUDIO_INTEGRADO.md",
+          "git_blob": "c3e86551d35e4181e10519d77b68cde9ff96c695",
+          "bytes": 2344
+        },
+        {
+          "path": "qa/QA14_17_QUEUE_ANDROID.md",
+          "git_blob": "d7d330005e9e72b7a417c33cf3417ab36559e70b",
+          "bytes": 3188
+        },
+        {
+          "path": "qa/QA14_PERSISTENT_QUEUE.md",
+          "git_blob": "e1f5a3550de42c6cb07fd562748ecd15a5f22ae5",
+          "bytes": 2084
+        },
+        {
+          "path": "qa/QA14_QUEUE_WORKER.md",
+          "git_blob": "c2023c5e78f3efb78084cb550799bf926370eb72",
+          "bytes": 1844
+        },
+        {
+          "path": "qa/QA14_RECUPERACION.md",
+          "git_blob": "1d3018b80fb6a9f01e6210d376cbc6e0a23e4871",
+          "bytes": 3984
+        },
+        {
+          "path": "qa/QA15_ESPACIO_MODELO.md",
+          "git_blob": "6a1b41c91cb473f471ad4e1faa47ae9c20b42b59",
+          "bytes": 2125
+        },
+        {
+          "path": "qa/QA15_ESPACIO_SALIDAS.md",
+          "git_blob": "56c5230352918e9f2ff53feea4a00cfd38261ecd",
+          "bytes": 2839
+        },
+        {
+          "path": "qa/QA17_QUEUE_SAF.md",
+          "git_blob": "933773c6df5973d440d6a24efb5bfaa2ec9c9a99",
+          "bytes": 1426
+        },
+        {
+          "path": "qa/QA18_19_DRIVE_IMPORT.md",
+          "git_blob": "9d0bdffbc84e2688302091ff42fd2c9fb3b6a48e",
+          "bytes": 3693
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.json",
+          "git_blob": "3911d6b372128e9cee86436eed6de8f27d9ebced",
+          "bytes": 3392
+        },
+        {
+          "path": "qa/evidence/M11_48177516254.md",
+          "git_blob": "7ed63fcf50dbbd26a00488c969c0b60d18013364",
+          "bytes": 2291
+        },
+        {
+          "path": "qa/evidence/M1_AB_48803297286.json",
+          "git_blob": "850e68a995958de4772d0e65b6d07c51b9cc9e6a",
+          "bytes": 2867
+        },
+        {
+          "path": "qa/evidence/M1_BOUNDARY_48808404545.json",
+          "git_blob": "3a8fdb9aca01b77e057dad8e0bc3822278385235",
+          "bytes": 2398
+        },
+        {
+          "path": "qa/evidence/M1_REGRESSION_48819123992.json",
+          "git_blob": "236168ef2b24527525751c5cd6c9d0610ac11103",
+          "bytes": 4299
+        },
+        {
+          "path": "qa/evidence/PREC03_48213931613_TEXT_RECHECK.json",
+          "git_blob": "42b6e9c2cf8a4befbb872724e3fc1d85d789a1e5",
+          "bytes": 2442
+        },
+        {
+          "path": "qa/evidence/PREC03_FLEURS_DEV_20261208.json",
+          "git_blob": "3300a6a3788591ad93a2aecfbe8fc863d5543a83",
+          "bytes": 8029
+        },
+        {
+          "path": "qa/evidence/PREC04_05_CHUNKER_HOST_20261211.json",
+          "git_blob": "c505d6cfb578f7e0f21a2f0db64de339410f4be3",
+          "bytes": 2321
+        },
+        {
+          "path": "qa/evidence/PREC04_48213931613_LOG_AUDIT.json",
+          "git_blob": "470da8824a3f3fb6a60673bf4d5673b441b59481",
+          "bytes": 2645
+        },
+        {
+          "path": "qa/evidence/PREC04_48799681723.json",
+          "git_blob": "0236cb833689634bc2376b3bb21850a75c5dbddd",
+          "bytes": 3181
+        },
+        {
+          "path": "qa/evidence/PREC06_07_BOUNDARY_HOST_20261211.json",
+          "git_blob": "d8f47c6727466ec7db7f1ef53d8510698b0735f8",
+          "bytes": 900
+        },
+        {
+          "path": "qa/evidence/QA01_SEGMENT_REVIEW_20261211.json",
+          "git_blob": "c2318ab4b431da2ac1b97a4b31d5f03d72f9ed9c",
+          "bytes": 4201
+        },
+        {
+          "path": "qa/evidence/QA04_FIXTURES_HOST_20261211.json",
+          "git_blob": "aaa679b024cb2557d1a30b303ace3318b6f27eab",
+          "bytes": 2304
+        },
+        {
+          "path": "qa/evidence/QA06_09_OUTPUT_GATE_20261211.json",
+          "git_blob": "6fcdae768b64ebe00416986c69bf3996a721701f",
+          "bytes": 1453
+        },
+        {
+          "path": "qa/local/ChunkerHostCheck.kt",
+          "git_blob": "3dd7dc0bdf80ef784270ee8f2481984aa87e7584",
+          "bytes": 3163
+        },
+        {
+          "path": "qa/local/DriveLinkHostCheck.kt",
+          "git_blob": "4f10122228b0153a03ea5dfb4a4dd472e702d285",
+          "bytes": 852
+        },
+        {
+          "path": "qa/local/M1BoundaryHostCheck.kt",
+          "git_blob": "217648a89999dcd57e6eb10cff60714fd8a5df76",
+          "bytes": 3386
+        },
+        {
+          "path": "qa/local/QueueHostCheck.kt",
+          "git_blob": "974dc2889d101d9908fa0c7318a95dfcad8f6238",
+          "bytes": 2378
+        },
+        {
+          "path": "qa/local/QueueLifecycleHostCheck.kt",
+          "git_blob": "a4cdd2be32b47568bf5c2a9507af2e9876055a7d",
+          "bytes": 2752
+        },
+        {
+          "path": "qa/local/README.md",
+          "git_blob": "87bd9a5144255c8f71eb54603072fa323739abf0",
+          "bytes": 5216
+        },
+        {
+          "path": "qa/local/benchmark.py",
+          "git_blob": "004b167c83bb46569d4b7fb10e613feb5489408d",
+          "bytes": 5360
+        },
+        {
+          "path": "qa/local/boundary_gate.py",
+          "git_blob": "260a18ceff776742119aafa5ed7c38a0b09bec83",
+          "bytes": 3639
+        },
+        {
+          "path": "qa/local/chunker_host_check.py",
+          "git_blob": "56605d7c1bd9c563767e88cbd0b225ab8f2110ca",
+          "bytes": 2011
+        },
+        {
+          "path": "qa/local/fleurs_gate.py",
+          "git_blob": "e12c42ebcfb9510b4425a99b94cf71dc86154cf2",
+          "bytes": 2683
+        },
+        {
+          "path": "qa/local/fleurs_reference.py",
+          "git_blob": "b82cd32e1af184c0c1edf3ab3abed72cbf0217e8",
+          "bytes": 3815
+        },
+        {
+          "path": "qa/local/float_patch.py",
+          "git_blob": "3887e1e24401601676fe22154c47f36999ba6a8f",
+          "bytes": 1471
+        },
+        {
+          "path": "qa/local/m1_ab.py",
+          "git_blob": "a792302317a625c0da65b0a2ffd554b16b5110da",
+          "bytes": 8026
+        },
+        {
+          "path": "qa/local/m1_fixtures.py",
+          "git_blob": "a7655a00c0dbe3d60f4833cd21c1ec797c0d2d92",
+          "bytes": 4995
+        },
+        {
+          "path": "qa/local/media_gate.py",
+          "git_blob": "d110d48fda5b047e5b30af2b6ad28e14a3821183",
+          "bytes": 14878
+        },
+        {
+          "path": "qa/local/output_gate.py",
+          "git_blob": "eda577c6123444f503b6c93e4e83378fe4cfac52",
+          "bytes": 5170
+        },
+        {
+          "path": "qa/local/pcm_audit.py",
+          "git_blob": "d6e8d14d814263fef0a81964a7f2acae71fecdff",
+          "bytes": 5987
+        },
+        {
+          "path": "qa/local/pcm_compare.py",
+          "git_blob": "0c6b140dd293d8645468d349c1df0fe50bbeadc9",
+          "bytes": 4540
+        },
+        {
+          "path": "qa/local/qa01_segment_review.py",
+          "git_blob": "c9523499bb2b960c6cf54914ee9b67a824ec1cdc",
+          "bytes": 4975
+        },
+        {
+          "path": "qa/local/rebuild_fleurs.py",
+          "git_blob": "69fe0ee91280ce50071b806cb2e7dd8c41e36c77",
+          "bytes": 5197
+        },
+        {
+          "path": "qa/local/result_gate.py",
+          "git_blob": "52f56be189d7d4329e2894e42094d72763c7997f",
+          "bytes": 1210
+        },
+        {
+          "path": "qa/local/test_boundary_gate.py",
+          "git_blob": "f4b47d9907ec91b08d9bec5a206b6e597b1e57e8",
+          "bytes": 1803
+        },
+        {
+          "path": "qa/local/test_conversor.py",
+          "git_blob": "9103b0622f5fe4ff574450f5c327f3af1ea3a083",
+          "bytes": 5605
+        },
+        {
+          "path": "qa/local/test_fleurs_gate.py",
+          "git_blob": "dca198e929c73e5d082ac9cd0bd45ec881c16186",
+          "bytes": 3212
+        },
+        {
+          "path": "qa/local/test_float_patch.py",
+          "git_blob": "ebc008f765abb239cae54a69cd3a074210e9055e",
+          "bytes": 1417
+        },
+        {
+          "path": "qa/local/test_gradle_retry.py",
+          "git_blob": "6f8cdf347c89db122fa8b5ca2197c88f88927ba0",
+          "bytes": 1644
+        },
+        {
+          "path": "qa/local/test_m1_ab.py",
+          "git_blob": "3c6a1bfb6ea4c55481db82f24c295ae64bf1dd25",
+          "bytes": 3069
+        },
+        {
+          "path": "qa/local/test_output_gate.py",
+          "git_blob": "4c9438537ec7d941e22bbe45581012570930a2fb",
+          "bytes": 3011
+        },
+        {
+          "path": "qa/local/test_pcm_audit.py",
+          "git_blob": "124cd469033c4bbd4c89d3a774b270de80099900",
+          "bytes": 3897
+        },
+        {
+          "path": "qa/local/test_pcm_compare.py",
+          "git_blob": "958bbfbe1d4d24bbdb7d37f2449149bd880a0af1",
+          "bytes": 1618
+        },
+        {
+          "path": "qa/local/test_rebuild_fleurs.py",
+          "git_blob": "82631afb8c2c0cc338ba58ab39cd5380a0af386e",
+          "bytes": 1610
+        },
+        {
+          "path": "qa/local/test_result_gate.py",
+          "git_blob": "bad5d5ce55b1e1c2bc57f3b694dc6bb87cb4c468",
+          "bytes": 1706
+        },
+        {
+          "path": "qa/local/test_uri_gate.py",
+          "git_blob": "09b270a8894b93caf06de7369e93bef9e387de3f",
+          "bytes": 2152
+        },
+        {
+          "path": "qa/local/uri_gate.py",
+          "git_blob": "ab1bb395c0786bb8fdb5f136413e02d5e25232e3",
+          "bytes": 1236
+        },
+        {
+          "path": "qa/remote/M1AbRunner.java",
+          "git_blob": "316f93a5a9768278d8ebda495c9ef63ace322256",
+          "bytes": 8159
+        },
+        {
+          "path": "qa/remote/M1BoundaryRunner.java",
+          "git_blob": "7339a1fa7855322daff827ae43463035c1c16e21",
+          "bytes": 8443
+        },
+        {
+          "path": "qa/remote/ParakeetSmokeRunner.java",
+          "git_blob": "739d00a5802b2a4dea17dcc3090413bbfa650f19",
+          "bytes": 2956
+        },
+        {
+          "path": "qa/remote/PcmAuditRunner.java",
+          "git_blob": "552da48de10d9385766b82f74becada594ab82d8",
+          "bytes": 4695
+        },
+        {
+          "path": "qa/remote/gradle-retry.sh",
+          "git_blob": "c6fcd9333590be7055e5b89c0358b3b4eb3a3715",
+          "bytes": 455
+        },
+        {
+          "path": "qa/remote/prepare-m1-ab.sh",
+          "git_blob": "214a4e341929d65c6cf81abef66e3b07a8349683",
+          "bytes": 3183
+        },
+        {
+          "path": "qa/remote/prepare-m1-boundary.sh",
+          "git_blob": "bd3f4f71ee4cd46bd9361a2f309e41ec27d65387",
+          "bytes": 844
+        },
+        {
+          "path": "qa/remote/prepare-pcm.sh",
+          "git_blob": "eabaf06eee696778fa7553d364129cd0ea85d914",
+          "bytes": 1958
+        },
+        {
+          "path": "qa/remote/prepare-smoke.sh",
+          "git_blob": "b0ce4b8b202ad424ac0abc0900e5a1d1f85e8c7e",
+          "bytes": 4058
+        },
+        {
+          "path": "qa/remote/reserve-space.sh",
+          "git_blob": "95516187e384a5c0886005fe0e278f0f59e5687f",
+          "bytes": 1521
+        },
+        {
+          "path": "qa/remote/run-m1-ab.sh",
+          "git_blob": "fb39393b3c1063fc4846c5492c5ba4fcc5bd52f5",
+          "bytes": 2332
+        },
+        {
+          "path": "qa/remote/run-m1-boundary.sh",
+          "git_blob": "1cd0fd071f7d92735ee880f328125f07ac11f2f7",
+          "bytes": 1936
+        },
+        {
+          "path": "qa/verificar_build_limpio.py",
+          "git_blob": "87235dfe546dde10188650613ebadaf1d928cb1a",
+          "bytes": 5871
+        },
+        {
+          "path": "site/index.html",
+          "git_blob": "d51fbedfcaed8ddb921816ce8afb8b94517ac431",
+          "bytes": 2299
+        },
+        {
+          "path": "site/logo.png",
+          "git_blob": "96eae51af864674e57dd72ff1dade003ad83ed88",
+          "bytes": 177329
+        }
+      ]
+    }
+  },
+  "limits": "Remote source inventory only; no independent copy of GitHub, no assertion about user's local computers or Nexo's uncommitted work. APK, ONNX, AAR, keys and private data excluded."
+}
