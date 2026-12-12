@@ -245,7 +245,7 @@ class MainActivity : Activity() {
         videoLabel = text("Todavía no seleccionaste un archivo", 13f, MUTED)
         sourceCard.addView(videoLabel)
         addSpace(sourceCard, 8)
-        sourceCard.addView(text("Enlaces directos: próximamente. La transcripción de archivos es 100 % offline.", 12f, MUTED))
+        sourceCard.addView(text("Enlaces públicos de Drive: disponibles desde Cola de clases. La transcripción es local.", 12f, MUTED))
         home.addView(sourceCard)
 
         val outputCard = card()

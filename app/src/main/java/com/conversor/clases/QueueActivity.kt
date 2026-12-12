@@ -70,6 +70,7 @@ class QueueActivity : Activity() {
             })
         }
         pair(action("Agregar archivos") { pick(false) }, action("Agregar carpeta") { pick(true) })
+        root.addView(action("Importar enlace de Drive") { startActivity(Intent(this, DriveImportActivity::class.java)) })
         pair(action("Procesar cola") { startQueue(null) }, action("Pausar") {
             if (QueueService.active) startService(Intent(this, QueueService::class.java).setAction(QueueService.ACTION_STOP))
         })
