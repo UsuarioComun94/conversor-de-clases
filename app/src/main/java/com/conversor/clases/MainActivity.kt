@@ -52,6 +52,8 @@ class MainActivity : Activity() {
     private var extracting = false
     @Volatile private var cancelExtraction = false
     private var showHomeAfterCompletion = false
+    private lateinit var resumeJobButton: Button
+    private var pendingServiceStart = false
     private var audioError: String? = null
     private var currentScreen = ""
 
@@ -78,6 +80,17 @@ class MainActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val audioFile get() = File(filesDir, "audio_result.m4a")
+    private val outputPrefs get() = getSharedPreferences("ui_processing", MODE_PRIVATE)
+
+    private fun resultIsCurrent(kind: String): Boolean {
+        val mode = outputPrefs.getString("output", Output.BOTH.name)
+        val file = if (kind == "txt") transcriptFile else audioFile
+        if (!file.isFile || file.length() <= 0L) return false
+        return if (kind == "txt") {
+            mode != Output.AUDIO.name && getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
+                .getBoolean(TranscriptionService.KEY_CURRENT_TXT, false)
+        } else mode != Output.TEXT.name && outputPrefs.getBoolean("current_audio_ready", false)
+    }
     private val transcriptFile get() = File(filesDir, TranscriptionService.OUTPUT_FILE)
 
     private val refreshTicker = object : Runnable {
@@ -263,6 +276,11 @@ class MainActivity : Activity() {
             setOnClickListener { videoUri?.let(::startProcessing) }
         }
         home.addView(processButton, LinearLayout.LayoutParams(-1, dp(56)))
+        resumeJobButton = button("Reanudar última transcripción").apply {
+            visibility = View.GONE
+            setOnClickListener { resumeLastTranscription() }
+        }
+        home.addView(resumeJobButton)
         addSpace(home, 10)
         home.addView(text("Procesamiento dentro del celular. No se sube tu clase a ningún servidor.", 12f, MUTED))
 
@@ -336,7 +354,7 @@ class MainActivity : Activity() {
         addSpace(txtCard, 6)
         copyButton = button("Copiar texto")
         copyButton.setOnClickListener {
-            if (transcriptFile.isFile) {
+            if (resultIsCurrent("txt")) {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Transcripción", transcriptFile.readText(Charsets.UTF_8)))
                 Toast.makeText(this, "Transcripción copiada", Toast.LENGTH_SHORT).show()
@@ -384,6 +402,10 @@ class MainActivity : Activity() {
     private fun safeBaseName(): String = ProcessingRules.safeBaseName(videoName)
 
     private fun saveDocument(type: String, name: String, code: Int) {
+        if (!resultIsCurrent(if (code == SAVE_TEXT) "txt" else "m4a")) {
+            Toast.makeText(this, "No hay un archivo de este proceso para guardar", Toast.LENGTH_LONG).show()
+            return
+        }
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             this.type = type
@@ -419,9 +441,8 @@ class MainActivity : Activity() {
     }
 
     private fun shareResult(kind: String) {
-        val file = if (kind == "txt") transcriptFile else audioFile
-        if (!file.isFile || file.length() == 0L) {
-            Toast.makeText(this, "Archivo no disponible", Toast.LENGTH_LONG).show()
+        if (!resultIsCurrent(kind)) {
+            Toast.makeText(this, "No hay un archivo de este proceso para compartir", Toast.LENGTH_LONG).show()
             return
         }
         val uri = Uri.parse("content://${packageName}.files/$kind")
@@ -436,7 +457,7 @@ class MainActivity : Activity() {
     }
 
     private fun exportFile(file: File, uri: Uri, type: String) {
-        if (!file.isFile || file.length() == 0L) {
+        if (!resultIsCurrent(if (type == "TXT") "txt" else "m4a")) {
             Toast.makeText(this, "$type no disponible", Toast.LENGTH_LONG).show()
             return
         }
@@ -454,8 +475,39 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun isTranscribing(): Boolean = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
-        .getString(TranscriptionService.KEY_STATE, "idle") in listOf("running", "preparing")
+    private fun isTranscribing(): Boolean = TranscriptionService.activeInProcess || pendingServiceStart
+
+    private fun resumeLastTranscription() {
+        if (extracting || isTranscribing()) return
+        val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
+        val previousTitle = prefs.getString(TranscriptionService.KEY_JOB_TITLE, "Clase") ?: "Clase"
+        videoName = previousTitle
+        showHomeAfterCompletion = false
+        show("progress")
+        status.text = "Verificando la transcripción guardada…"
+        // M4A is not part of the checkpoint. Never present an earlier audio as this job's result.
+        outputPrefs.edit()
+            .putString("output", Output.TEXT.name).putString("title", previousTitle).putBoolean("current_audio_ready", false).apply()
+        launchTranscription(Intent(this, TranscriptionService::class.java).apply {
+            action = TranscriptionService.ACTION_RESUME
+            putExtra(TranscriptionService.EXTRA_TITLE, previousTitle)
+        })
+    }
+
+    private fun launchTranscription(intent: Intent) {
+        pendingServiceStart = true
+        try {
+            startForegroundService(intent)
+            handler.postDelayed({ pendingServiceStart = false }, 2000L)
+        } catch (e: Exception) {
+            pendingServiceStart = false
+            getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE).edit()
+                .putString(TranscriptionService.KEY_STATE, "error")
+                .putString(TranscriptionService.KEY_MESSAGE, "No se pudo iniciar: " + e.message)
+                .apply()
+            status.text = "No se pudo iniciar: " + e.message
+        }
+    }
 
     private fun startProcessing(uri: Uri) {
         if (extracting || isTranscribing()) {
@@ -470,17 +522,29 @@ class MainActivity : Activity() {
         progressLabel.text = "Iniciando procesamiento"
         progressDetails.text = videoName
         show("progress")
-        getSharedPreferences("ui_processing", MODE_PRIVATE).edit()
-            .putString("output", output.name).putString("title", videoName).apply()
+        val savedMode = outputPrefs.edit().putString("output", output.name).putString("title", videoName)
+            .putBoolean("current_audio_ready", false).commit()
+        val resetTxt = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE).edit()
+            .putString(TranscriptionService.KEY_STATE, "idle").putBoolean(TranscriptionService.KEY_CURRENT_TXT, false).commit()
+        if (!savedMode || !resetTxt) {
+            status.text = "No se pudo iniciar un proceso nuevo. Los archivos anteriores se conservaron."
+            progressBar.isIndeterminate = false
+            return
+        }
 
         if (output == Output.TEXT) {
             transcribe(uri)
             return
         }
         extracting = true
-        audioFile.delete()
         Thread {
-            val result = runCatching { extractM4a(uri, audioFile) }
+            val result = runCatching {
+                extractM4a(uri, audioFile)
+                if (cancelExtraction) throw CancellationException("Extracción cancelada")
+                check(outputPrefs.edit().putBoolean("current_audio_ready", true).commit()) {
+                    "No se pudo confirmar el audio actual."
+                }
+            }
             runOnUiThread {
                 extracting = false
                 if (cancelExtraction) {
@@ -510,12 +574,13 @@ class MainActivity : Activity() {
                 .putString(TranscriptionService.KEY_MESSAGE, "Iniciando Parakeet Ultra…")
                 .putLong(TranscriptionService.KEY_HEARTBEAT, System.currentTimeMillis())
                 .apply()
-            startForegroundService(Intent(this, TranscriptionService::class.java).apply {
+            launchTranscription(Intent(this, TranscriptionService::class.java).apply {
                 action = TranscriptionService.ACTION_START
                 putExtra(TranscriptionService.EXTRA_URI, uri.toString())
                 putExtra(TranscriptionService.EXTRA_TITLE, videoName)
                 putExtra(TranscriptionService.EXTRA_VOCABULARY, "")
                 putExtra(TranscriptionService.EXTRA_FAST_MODE, false)
+                putExtra(TranscriptionService.EXTRA_MODE, output.name)
             })
             status.text = "Transcribiendo en segundo plano…"
         } catch (e: Exception) {
@@ -524,23 +589,28 @@ class MainActivity : Activity() {
     }
 
     private fun refreshFromService() {
-        if (::partialButton.isInitialized) {
-            partialButton.isEnabled = transcriptFile.isFile && transcriptFile.length() > 0L
-        }
         val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
         val state = prefs.getString(TranscriptionService.KEY_STATE, "idle") ?: "idle"
-        if (extracting || state == "idle") return
         val done = prefs.getInt(TranscriptionService.KEY_DONE, 0)
+        if (::resumeJobButton.isInitialized) {
+            resumeJobButton.visibility = if (!extracting && !isTranscribing() && state != "completed" &&
+                prefs.contains(TranscriptionService.KEY_JOB)) View.VISIBLE else View.GONE
+        }
+        if (::partialButton.isInitialized) {
+            partialButton.isEnabled = !extracting && state != "preparing" && state != "idle" &&
+                done > 0 && resultIsCurrent("txt")
+        }
+        if (extracting || state == "idle") return
         val total = prefs.getInt(TranscriptionService.KEY_TOTAL, 0)
         val audioMs = prefs.getLong(TranscriptionService.KEY_AUDIO_MS, 0L)
         val durationMs = prefs.getLong(TranscriptionService.KEY_DURATION_MS, 0L)
         val started = prefs.getLong(TranscriptionService.KEY_STARTED, SystemClock.elapsedRealtime())
         val heartbeat = prefs.getLong(TranscriptionService.KEY_HEARTBEAT, 0L)
         val active = state == "running" || state == "preparing"
-        val interrupted = active && System.currentTimeMillis() - heartbeat > 40_000L
+        val interrupted = active && (!isTranscribing() || System.currentTimeMillis() - heartbeat > 40_000L)
         val elapsed = ((SystemClock.elapsedRealtime() - started).coerceAtLeast(0L) / 1000L)
 
-        if (active && !showHomeAfterCompletion) show("progress")
+        if (active && isTranscribing() && !showHomeAfterCompletion) show("progress")
         if (state == "completed" && !showHomeAfterCompletion) {
             if (currentScreen != "result") showResults()
             return
@@ -557,8 +627,8 @@ class MainActivity : Activity() {
     }
 
     private fun showResults() {
-        val textReady = transcriptFile.isFile && transcriptFile.length() > 0L
-        val audioReady = audioFile.isFile && audioFile.length() > 0L
+        val textReady = resultIsCurrent("txt")
+        val audioReady = resultIsCurrent("m4a")
         val previousMode = getSharedPreferences("ui_processing", MODE_PRIVATE)
             .getString("output", Output.BOTH.name)
         val wantsText = previousMode != Output.AUDIO.name
@@ -574,7 +644,7 @@ class MainActivity : Activity() {
         audioResult.text = if (audioReady && wantsAudio) "✓ Archivo M4A listo (${audioFile.length() / 1024} KB)" else
             "Audio M4A no disponible${audioError?.let { ": $it" } ?: ""}."
         exportAudioButton.isEnabled = audioReady && wantsAudio
-        resultHeading.text = if (textReady || audioReady) "¡Proceso completado!" else "Sin archivos generados"
+        resultHeading.text = if ((textReady && wantsText) || (audioReady && wantsAudio)) "¡Proceso completado!" else "Sin archivos generados"
         show("result")
     }
 
@@ -600,30 +670,45 @@ class MainActivity : Activity() {
     } ?: "video.mp4"
 
     private fun extractM4a(input: Uri, target: File) {
-        val temp = File.createTempFile("conversor_audio_", ".m4a", cacheDir)
-        try {
+        val storage = OutputStorage()
+        val verifyNotCancelled: () -> Unit = {
+            if (cancelExtraction) throw CancellationException("Extracción cancelada")
+        }
+        storage.publishAudio(target, verifyNotCancelled) { temp, budget ->
             val extractor = MediaExtractor()
             try {
                 extractor.setDataSource(this, input, null)
                 val index = (0 until extractor.trackCount).firstOrNull {
                     extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == "audio/mp4a-latm"
-                } ?: error("El archivo no tiene una pista AAC compatible con M4A")
+                }
+                if (index == null) {
+                    val hasAudio = (0 until extractor.trackCount).any {
+                        extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+                    }
+                    check(hasAudio) { "El archivo no tiene una pista de audio" }
+                    AacFallback.encode(this, input, temp, budget, cancelled = { cancelExtraction })
+                    return@publishAudio
+                }
                 val format = extractor.getTrackFormat(index)
                 val muxer = MediaMuxer(temp.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-                var started = false
                 try {
                     val track = muxer.addTrack(format)
                     extractor.selectTrack(index)
                     muxer.start()
-                    started = true
                     val buffer = ByteBuffer.allocateDirect(2 * 1024 * 1024)
                     val info = MediaCodec.BufferInfo()
                     var samples = 0
                     while (true) {
-                        if (cancelExtraction) throw CancellationException("Extracción cancelada")
+                        verifyNotCancelled()
                         buffer.clear()
                         val size = extractor.readSampleData(buffer, 0)
                         if (size < 0) break
+                        if (size == 0) {
+                            if (!extractor.advance()) break
+                            continue
+                        }
+                        check(size <= buffer.capacity()) { "La muestra AAC supera el tamaño admitido." }
+                        budget.beforePacket(size)
                         val muxerFlags = ProcessingRules.muxerFlags(extractor.sampleFlags)
                         info.set(0, size, extractor.sampleTime, muxerFlags)
                         buffer.position(0)
@@ -633,11 +718,10 @@ class MainActivity : Activity() {
                         if (!extractor.advance()) break
                     }
                     check(samples > 0) { "No se encontraron muestras AAC" }
-                } finally {
-                    try { if (started) muxer.stop() } finally { muxer.release() }
-                }
+                    budget.beforeFinalize()
+                    muxer.stop()
+                } finally { muxer.release() }
             } finally { extractor.release() }
-            temp.copyTo(target, overwrite = true)
-        } finally { temp.delete() }
+        }
     }
 }
