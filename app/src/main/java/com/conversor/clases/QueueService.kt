@@ -40,7 +40,9 @@ class QueueService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            interrupted = true
             stop = true
+            status = "Pausando; esperando el bloque actual"
             if (!active) stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -99,7 +101,7 @@ class QueueService : Service() {
                 notifications.notify(NOTIFICATION_ID, notification())
                 if (processor.processNext() == null) break
             }
-            status = if (interrupted) "Cola interrumpida; reanudación disponible"
+            status = if (interrupted) "Cola pausada; reanudación disponible si hay un trabajo interrumpido"
                 else if (stop) "Cola detenida; resultados conservados" else "Cola finalizada"
         } catch (e: Exception) {
             status = "Cola detenida por un error. Revisá los trabajos."
@@ -130,7 +132,7 @@ class QueueService : Service() {
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Detener cola", cancel)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Pausar cola", cancel)
             .build()
     }
 

@@ -26,6 +26,7 @@ class QueueActivity : Activity() {
     private var selected: UUID? = null
     private var exportId: UUID? = null
     private var exportKind: String? = null
+    private var exportPartial = false
     private var pickerMode = PersistentJobQueue.Mode.BOTH
     private var loading = false
     private var importing = false
@@ -43,6 +44,7 @@ class QueueActivity : Activity() {
         selected = savedInstanceState?.getString("selected")?.let { UUID.fromString(it) }
         exportId = savedInstanceState?.getString("exportId")?.let { UUID.fromString(it) }
         exportKind = savedInstanceState?.getString("exportKind")
+        exportPartial = savedInstanceState?.getBoolean("exportPartial") ?: false
         pickerMode = savedInstanceState?.getString("pickerMode")?.let(PersistentJobQueue.Mode::valueOf) ?: PersistentJobQueue.Mode.BOTH
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -68,7 +70,7 @@ class QueueActivity : Activity() {
             })
         }
         pair(action("Agregar archivos") { pick(false) }, action("Agregar carpeta") { pick(true) })
-        pair(action("Procesar cola") { startQueue(null) }, action("Detener") {
+        pair(action("Procesar cola") { startQueue(null) }, action("Pausar") {
             if (QueueService.active) startService(Intent(this, QueueService::class.java).setAction(QueueService.ACTION_STOP))
         })
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_activated_1, mutableListOf<String>())
@@ -114,8 +116,11 @@ class QueueActivity : Activity() {
         executor.execute {
             val snapshot = runCatching {
                 // Reconcile only when no worker (legacy or queue) can own the lease.
-                ExecutionLease.acquire()?.let { token ->
-                    try { queue.recoverInterrupted() } finally { ExecutionLease.release(token) }
+                val existing = queue.list()
+                if (existing.any { it.state == PersistentJobQueue.State.RUNNING }) {
+                    ExecutionLease.acquire()?.let { token ->
+                        try { queue.recoverInterrupted() } finally { ExecutionLease.release(token) }
+                    }
                 }
                 queue.list()
             }
@@ -167,18 +172,29 @@ class QueueActivity : Activity() {
 
     private fun export(kind: String) {
         val job = selectedJob() ?: return
-        if (job.state != PersistentJobQueue.State.COMPLETED) {
-            say("Solo se exportan resultados completos desde esta pantalla")
+        if (job.state == PersistentJobQueue.State.RUNNING || job.state == PersistentJobQueue.State.QUEUED) {
+            say("Pausá el trabajo antes de guardar resultados parciales")
             return
         }
         val file = queue.resultFile(job.id, kind)
         if (!file.isFile || file.length() <= 0) { say("Archivo no disponible"); return }
+        if (job.state == PersistentJobQueue.State.COMPLETED) chooseDestination(job, kind, false)
+        else android.app.AlertDialog.Builder(this)
+            .setTitle("Guardar resultado parcial")
+            .setMessage("El trabajo no terminó correctamente. El archivo puede estar incompleto o no ser válido. Se exportará con un nombre identificado como parcial.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar parcial") { _, _ -> chooseDestination(job, kind, true) }
+            .show()
+    }
+
+    private fun chooseDestination(job: PersistentJobQueue.Job, kind: String, partial: Boolean) {
         exportId = job.id
         exportKind = kind
+        exportPartial = partial
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = if (kind == "txt") "text/plain" else "audio/mp4"
-            putExtra(Intent.EXTRA_TITLE, ProcessingRules.safeBaseName(job.source.title).ifBlank { "Clase" } + "-" + job.id.toString().take(8) + "." + kind)
+            putExtra(Intent.EXTRA_TITLE, ProcessingRules.safeBaseName(job.source.title).ifBlank { "Clase" } + "-" + job.id.toString().take(8) + (if (partial) "-parcial" else "") + "." + kind)
         }, 3)
     }
 
@@ -186,7 +202,7 @@ class QueueActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) {
-            if (requestCode == 3) { exportId = null; exportKind = null }
+            if (requestCode == 3) { exportId = null; exportKind = null; exportPartial = false }
             return
         }
         if (requestCode == 1 || requestCode == 2) {
@@ -210,19 +226,26 @@ class QueueActivity : Activity() {
             val id = exportId
             val kind = exportKind
             val target = data.data
-            exportId = null; exportKind = null
+            val partial = exportPartial
+            exportId = null; exportKind = null; exportPartial = false
             if (id == null || kind == null || target == null) { say("Destino no disponible"); return }
             executor.execute {
                 val result = runCatching {
-                    check(queue.list().any { it.id == id && it.state == PersistentJobQueue.State.COMPLETED })
-                    val file = queue.resultFile(id, kind)
-                    check(file.isFile && file.length() > 0)
-                    val expected = file.length()
-                    file.inputStream().use { input ->
-                        checkNotNull(contentResolver.openOutputStream(target, "w")).use { output ->
-                            check(input.copyTo(output, 128 * 1024) == expected)
+                    val token = if (partial) ExecutionLease.acquire() ?: error("Hay otro procesamiento activo") else null
+                    try {
+                        val job = queue.list().single { it.id == id }
+                        check(if (partial) job.state in setOf(PersistentJobQueue.State.INTERRUPTED,
+                            PersistentJobQueue.State.FAILED, PersistentJobQueue.State.CANCELLED)
+                            else job.state == PersistentJobQueue.State.COMPLETED)
+                        val file = queue.resultFile(id, kind)
+                        check(file.isFile && file.length() > 0)
+                        val expected = file.length()
+                        file.inputStream().use { input ->
+                            checkNotNull(contentResolver.openOutputStream(target, "w")).use { output ->
+                                check(input.copyTo(output, 128 * 1024) == expected)
+                            }
                         }
-                    }
+                    } finally { token?.let(ExecutionLease::release) }
                 }
                 runOnUiThread { if (!closed) say(if (result.isSuccess) "Archivo guardado" else "Error al guardar; resultado local conservado") }
             }
@@ -233,6 +256,7 @@ class QueueActivity : Activity() {
         outState.putString("selected", selected?.toString())
         outState.putString("exportId", exportId?.toString())
         outState.putString("exportKind", exportKind)
+        outState.putBoolean("exportPartial", exportPartial)
         outState.putString("pickerMode", pickerMode.name)
         super.onSaveInstanceState(outState)
     }

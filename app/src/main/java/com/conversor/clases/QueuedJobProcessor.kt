@@ -60,12 +60,14 @@ internal class QueuedJobProcessor(
             checkCancellation()
             check(sourceHash(source) == identity) { "El archivo original cambió durante el procesamiento" }
             if (audioError != null) throw IllegalStateException("Audio no disponible; TXT conservado", audioError)
+            checkCancellation()
             return queue.finish(job.id, PersistentJobQueue.State.COMPLETED)
         } catch (e: CancellationException) {
             return if (interrupted()) queue.interrupt(job.id, "Interrumpido; se conserva el progreso confirmado")
             else queue.finish(job.id, PersistentJobQueue.State.CANCELLED, "Cancelado; se conserva el progreso confirmado")
         } catch (e: Exception) {
-            return queue.finish(job.id, PersistentJobQueue.State.FAILED, e.message ?: "No se pudo procesar el archivo")
+            return if (interrupted() && cancelled()) queue.interrupt(job.id, "Interrumpido; se conserva el progreso confirmado")
+            else queue.finish(job.id, PersistentJobQueue.State.FAILED, e.message ?: "No se pudo procesar el archivo")
         }
     }
 

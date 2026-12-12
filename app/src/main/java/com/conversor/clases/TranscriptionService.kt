@@ -296,12 +296,17 @@ class TranscriptionService : Service() {
             try {
                 wakeLock?.let { if (it.isHeld) it.release() }
             } catch (_: Exception) { }
-            running = false
-            activeInProcess = false
-            handler.removeCallbacks(ticker)
-            try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) { }
-            stopSelf()
-            releaseExecution()
+            handler.post {
+                try {
+                    handler.removeCallbacks(ticker)
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                } finally {
+                    running = false
+                    activeInProcess = false
+                    releaseExecution()
+                }
+            }
         }
     }
 
