@@ -261,7 +261,7 @@ class MainActivity : Activity() {
         }
         outputCard.addView(choices)
         addSpace(outputCard, 9)
-        outputCard.addView(text("Audio M4A: requiere una pista AAC compatible. El TXT usa Parakeet Ultra.", 12f, MUTED))
+        outputCard.addView(text("Audio M4A: conserva AAC o convierte pistas compatibles. El TXT usa Parakeet Ultra.", 12f, MUTED))
         home.addView(outputCard)
 
         val destinationCard = card()
@@ -486,8 +486,12 @@ class MainActivity : Activity() {
         show("progress")
         status.text = "Verificando la transcripción guardada…"
         // M4A is not part of the checkpoint. Never present an earlier audio as this job's result.
-        outputPrefs.edit()
-            .putString("output", Output.TEXT.name).putString("title", previousTitle).putBoolean("current_audio_ready", false).apply()
+        if (!outputPrefs.edit()
+                .putString("output", Output.TEXT.name).putString("title", previousTitle)
+                .putBoolean("current_audio_ready", false).commit()) {
+            status.text = "No se pudo preparar la recuperación. Los archivos anteriores se conservan."
+            return
+        }
         launchTranscription(Intent(this, TranscriptionService::class.java).apply {
             action = TranscriptionService.ACTION_RESUME
             putExtra(TranscriptionService.EXTRA_TITLE, previousTitle)

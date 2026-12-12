@@ -55,6 +55,7 @@ class TranscriptionService : Service() {
 
     @Volatile private var running = false
     @Volatile private var cancelled = false
+    @Volatile private var timedOut = false
     @Volatile private var done = 0
     @Volatile private var total = 0
     @Volatile private var blockStart = 0L
@@ -108,6 +109,7 @@ class TranscriptionService : Service() {
                 running = true
                 activeInProcess = true
                 cancelled = false
+                timedOut = false
                 done = 0
                 total = 0
                 blockStart = 0L
@@ -316,10 +318,13 @@ class TranscriptionService : Service() {
         }
     }
 
+    @Synchronized
     private fun publish(state: String, message: String, count: Int, target: Int) {
+        val finalState = if (timedOut) "error" else state
+        val finalMessage = if (timedOut) "Android alcanzó el límite de procesamiento en segundo plano. Bloques guardados: $count." else message
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-            .putString(KEY_STATE, state)
-            .putString(KEY_MESSAGE, message)
+            .putString(KEY_STATE, finalState)
+            .putString(KEY_MESSAGE, finalMessage)
             .putInt(KEY_DONE, count)
             .putInt(KEY_TOTAL, target)
             .putLong(KEY_AUDIO_MS, confirmedAudioMs)
@@ -331,7 +336,9 @@ class TranscriptionService : Service() {
         if (running) notifications.notify(NOTIFICATION_ID, buildNotification(true))
     }
 
+    @Synchronized
     private fun updateMessage(message: String) {
+        if (timedOut) return
         val p = getSharedPreferences(PREFS, MODE_PRIVATE)
         p.edit().putString(KEY_MESSAGE, message).apply()
         notifications.notify(NOTIFICATION_ID, buildNotification(true))
@@ -372,6 +379,7 @@ class TranscriptionService : Service() {
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
         cancelled = true
         publish("error", "Android alcanzó el límite de procesamiento en segundo plano.", done, total)
         stopSelf(startId)
