@@ -1,0 +1,5 @@
+# M1 — candidato de entrega adaptativo
+
+Base estable 4ef0fe0edca5a5a822307f31fff84163e333bf78; producto 4d5278eaeead397bea9e666d032d4a8a86a513d7. Reutiliza FIR probado en run 48803297286, fallback adaptativo probado en run 48905045270 (cuatro casos sintéticos aprobados) y política de texto con inyección previa. Máximo 28s, overlap 0; no utiliza el corte fijo 26s rechazado. Los cambios de integración aún no se han compilado ni ejecutado en Android. No se afirma nuevo WER.
+
+Se reutiliza la regresión FLEURS y su guard de adopción anterior (máximo 13 errores, 2 omisiones; scorer y hashes congelados, cobertura 215616 ms y raw==rendered), modificando el límite de bloque a 28s y las verificaciones de blobs. No se relaja el criterio de precisión. No ejecutar repetidamente diagnósticos individuales ya aprobados; agrupar la siguiente validación con el candidato congelado. El guard modificado y los scripts se han revisado estáticamente, no ejecutado. QA02/03 y revisión humana pendientes. M1 sigue primera puerta, sin fusionar candidatos M2/M3. No se despacha CI sin autorización.

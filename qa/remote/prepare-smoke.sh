@@ -2,7 +2,12 @@
 set -euo pipefail
 mode="${1:-smoke}"
 [[ "$mode" == smoke || "$mode" == pipeline ]] || exit 2
-git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper ':(exclude)app/src/main/java/com/conversor/clases/AntialiasDownsampler.kt' ':(exclude)app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt' ':(exclude)app/src/main/java/com/conversor/clases/RecognitionText.kt' ':(exclude)app/src/main/java/com/conversor/clases/TranscriptionService.kt' ':(exclude)app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt'
+test "$(git hash-object "app/src/main/java/com/conversor/clases/AntialiasDownsampler.kt")" = "0c0ec7ae83c79b9f73b9cd5a76c8d109795eb48f"
+test "$(git hash-object "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt")" = "2b474f26d28b5afa48bb241cc7cbf190f81fdf3d"
+test "$(git hash-object "app/src/main/java/com/conversor/clases/RecognitionText.kt")" = "cdf13e1108a71db6e3b46ec9971bfb1ba9743c2d"
+test "$(git hash-object "app/src/main/java/com/conversor/clases/TranscriptionService.kt")" = "4cfff6ebf2cef1b9021c3ce9f72fdff75efa0f55"
+test "$(git hash-object "app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt")" = "27291e3ea8ff5dcf8181dc89402e9698c3503471"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 manager=$(command -v sdkmanager || true)

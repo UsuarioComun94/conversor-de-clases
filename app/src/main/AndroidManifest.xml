@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
@@ -10,6 +11,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:usesCleartextTraffic="false"
         android:label="Conversor de Clases"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
@@ -23,6 +25,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="com.conversor.clases.QueueActivity" android:exported="false" />
+        <activity android:name="com.conversor.clases.DriveImportActivity" android:exported="false" />
+        <provider android:name="com.conversor.clases.DriveSourceProvider"
+            android:authorities="${applicationId}.drive-sources" android:exported="false" android:grantUriPermissions="false" />
+        <service android:name="com.conversor.clases.QueueService" android:exported="false"
+            android:foregroundServiceType="mediaProcessing" />
         <provider
             android:name="com.conversor.clases.ResultFileProvider"
             android:authorities="${applicationId}.files"
