@@ -1,0 +1,30 @@
+{
+  "status": "COMPILE_LINT_JUNIT_PASS_WITHOUT_ANDROID_RUNTIME",
+  "run": 48922958097,
+  "job": 150466375838,
+  "commit": "4bd7b3e1c2ab8d629e4be9413455b8132df1968d",
+  "branch": "feat/m2-m3-delivery-candidate",
+  "build": "BUILD SUCCESSFUL in 1m 38s",
+  "lint": {
+    "errors": 0,
+    "warnings": 32
+  },
+  "suites": {
+    "AacFallbackTest": 3,
+    "ChunkerTest": 5,
+    "ModelCacheStorageTest": 7,
+    "OutputStorageTest": 9,
+    "ProcessingRulesTest": 12,
+    "TranscriptionJournalTest": 7
+  },
+  "total": 43,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source": "Actual GitHub Actions job logs, 2026-12-12 UTC",
+  "limitations": [
+    "compileDebugKotlin, lintDebug, testDebugUnitTest only; no full APK with weights, emulator, physical device, or runtime UI",
+    "Standalone host queue harnesses were not executed by this workflow",
+    "Subsequent Drive implementation not tested by this run"
+  ]
+}
