@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mode="${1:-smoke}"
-[[ "$mode" == smoke || "$mode" == pipeline ]] || exit 2
-git diff --exit-code e2641a3f55df04dc117e5ed8c32c447b5c51f600 HEAD -- app/src/main app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper ':(exclude)app/src/main/java/com/conversor/clases/AntialiasDownsampler.kt' ':(exclude)app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt' ':(exclude)app/src/main/java/com/conversor/clases/RecognitionText.kt' ':(exclude)app/src/main/java/com/conversor/clases/TranscriptionService.kt' ':(exclude)app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt'
-test "$(git hash-object "app/src/main/java/com/conversor/clases/AntialiasDownsampler.kt")" = "0c0ec7ae83c79b9f73b9cd5a76c8d109795eb48f"
-test "$(git hash-object "app/src/main/java/com/conversor/clases/StreamingPcmDecoder.kt")" = "2b474f26d28b5afa48bb241cc7cbf190f81fdf3d"
-test "$(git hash-object "app/src/main/java/com/conversor/clases/RecognitionText.kt")" = "cdf13e1108a71db6e3b46ec9971bfb1ba9743c2d"
-test "$(git hash-object "app/src/main/java/com/conversor/clases/TranscriptionService.kt")" = "4cfff6ebf2cef1b9021c3ce9f72fdff75efa0f55"
-test "$(git hash-object "app/src/main/java/com/conversor/clases/AdaptiveBoundary.kt")" = "27291e3ea8ff5dcf8181dc89402e9698c3503471"
+[[ "$mode" == smoke || "$mode" == pipeline || "$mode" == compile ]] || exit 2
+# Freeze every tracked application/build input against the integrated product commit.
+git diff --exit-code 8b268e502af4a3576567d555377dcff9c6705949 HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+git diff --exit-code HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 manager=$(command -v sdkmanager || true)
@@ -16,7 +13,7 @@ if [[ -z "$manager" ]]; then
 fi
 test -x "$manager"
 "$manager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0'
-if ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null; then
+if [[ "$mode" != compile ]] && { ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null; }; then
   sudo apt-get update -qq
   sudo apt-get install -y -qq espeak-ng ffmpeg
 fi
@@ -53,7 +50,8 @@ d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d tokens.txt
 HASHES
 tasks=(:app:assembleDebug)
 if [[ "$mode" == smoke ]]; then tasks+=(:app:assembleDebugAndroidTest); fi
-if [[ "$mode" == pipeline ]]; then
+if [[ "$mode" == compile ]]; then tasks+=(:app:lintDebug :app:testDebugUnitTest); fi
+if [[ "$mode" == pipeline || "$mode" == compile ]]; then
   bash qa/remote/gradle-retry.sh java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace
 else
   java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "${tasks[@]}" --no-daemon --stacktrace

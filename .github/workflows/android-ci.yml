@@ -1,46 +1,36 @@
-name: Android CI (sin pesos ASR)
+name: Android CI - APK completa integrada M1-M4
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      quota_confirmed:
+        description: Confirmo minutos incluidos disponibles y sin cobros adicionales
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: android-ci-${{ github.ref }}
+  group: android-full-build-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  compile:
+    if: ${{ inputs.quota_confirmed == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/wrapper-validation@v5
-      - name: Android SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          sdkmanager_bin="$(command -v sdkmanager || true)"
-          if [[ -z "$sdkmanager_bin" ]]; then
-            sdkmanager_bin="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
-          fi
-          if [[ -z "$sdkmanager_bin" || ! -x "$sdkmanager_bin" ]]; then
-            echo '::error::Android SDK command-line tools are missing from the runner'
-            exit 1
-          fi
-          "$sdkmanager_bin" --sdk_root="$sdk_root" 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Sherpa AAR (pinned)
-        run: |
-          mkdir -p app/libs
-          curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.6/sherpa-onnx-1.13.6.aar -o app/libs/sherpa-onnx-1.13.6.aar
-          echo '0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698  app/libs/sherpa-onnx-1.13.6.aar' | sha256sum -c -
-      - name: Kotlin, lint y pruebas unitarias
-        run: java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain :app:compileDebugKotlin :app:lintDebug :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: Reservar espacio en runner efimero
+        run: bash qa/remote/reserve-space.sh prebuild
+      - name: APK completa con modelo fijado, Lint y JUnit
+        run: bash qa/remote/prepare-smoke.sh compile
       - name: Informe completo de Lint
         if: always()
         shell: bash
@@ -59,7 +49,16 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           reports = sorted(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
-          expected = {"com.conversor.clases.ProcessingRulesTest": 12, "com.conversor.clases.ChunkerTest": 5}
+          expected = {
+              "com.conversor.clases.ProcessingRulesTest": 12,
+              "com.conversor.clases.ChunkerTest": 5,
+              "com.conversor.clases.AacFallbackTest": 3,
+              "com.conversor.clases.ModelCacheStorageTest": 7,
+              "com.conversor.clases.OutputStorageTest": 9,
+              "com.conversor.clases.TranscriptionJournalTest": 7,
+              "com.conversor.clases.DriveLinkTest": 4,
+              "com.conversor.clases.RecognitionTextIntegrationTest": 2,
+          }
           seen = set()
           for report in reports:
               suite = ET.parse(report).getroot()
@@ -74,5 +73,52 @@ jobs:
                   assert count >= expected[name], f"Insufficient tests: {name}"
               assert failures == errors == skipped == 0, f"Unsuccessful tests: {name}"
           assert seen == set(expected), f"Missing suites: {set(expected) - seen}"
-          print("JUnit gate passed: at least 17 actual tests, no failures or skips")
+          print("JUnit gate passed: at least 49 actual tests, no failures or skips")
           PY
+      - name: Verificar firma debug y registrar identidad de APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          git diff --exit-code HEAD -- app/src/main app/src/test app/build.gradle.kts
+          mkdir -p "$RUNNER_TEMP/integrated-build"
+          python3 - "$apk" "$RUNNER_TEMP/integrated-build/build.json" <<'PY'
+          import hashlib, json, os, pathlib, sys, zipfile
+          import xml.etree.ElementTree as ET
+          apk, output = map(pathlib.Path, sys.argv[1:])
+          def sha(stream):
+              h = hashlib.sha256()
+              for block in iter(lambda: stream.read(1024 * 1024), b""):
+                  h.update(block)
+              return h.hexdigest()
+          with apk.open("rb") as stream:
+              apk_sha = sha(stream)
+          assets = {}
+          with zipfile.ZipFile(apk) as z:
+              abis = sorted({n.split("/")[1] for n in z.namelist() if n.startswith("lib/") and n.endswith(".so")})
+              assert abis == ["arm64-v8a"], abis
+              for name in ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"):
+                  with z.open("assets/models/parakeet_ultra/" + name) as stream:
+                      assets[name] = sha(stream)
+          counts = dict(tests=0, failures=0, errors=0, skipped=0)
+          for report in pathlib.Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"):
+              suite = ET.parse(report).getroot()
+              for key in counts:
+                  counts[key] += int(suite.get(key, "0"))
+          assert counts["tests"] >= 49 and not any(counts[k] for k in ("failures", "errors", "skipped"))
+          result = dict(status="FULL_DEBUG_BUILD_ONLY", commit=os.environ["GITHUB_SHA"],
+                        apk_sha256=apk_sha, apk_bytes=apk.stat().st_size, abis=abis,
+                        assets_sha256=assets, junit=counts, runtime_verified=False,
+                        release_signed=False)
+          output.write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Conservar evidencia de build sin APK ni pesos
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-build-evidence
+          path: ${{ runner.temp }}/integrated-build/build.json
+          if-no-files-found: error
+          retention-days: 14
