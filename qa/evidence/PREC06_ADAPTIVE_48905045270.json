@@ -1,0 +1,58 @@
+{
+  "status": "ADAPTIVE_ANDROID_DIAGNOSTIC_PASS_ONLY",
+  "run_id": 48905045270,
+  "job_id": 150405664656,
+  "tested_commit": "64134e4b9f5256d2c0fd64dfd6dc491d7c20d5bf",
+  "artifact_id": 16586861549,
+  "artifact_bytes": 3666,
+  "artifact_sha256": "a4331086d33a6219dbba0e23956e46d6348c229884f95be86716facda3118ac7",
+  "zip_crc_verified": true,
+  "comparison_sha256": "6af47381bba94e6cfe29bac184cd851db4b27bd15aa1ec01652c576ed56ca86b",
+  "results_sha256": "aa141c9551c4b9217599aa3ecc0409f4e2d137052b16eb3e24776c2f5b71d70d",
+  "apk_sha256": "f14dc42a972cdfd0a5ba7394620da74e52a665e4b3e7f23f5574f14dcd9c0360",
+  "instrumentation_sha256": "1a16351f9a5d6c6e3c4b52f98f18a488b64e0ffc11b6ecb3eec381431225081f",
+  "environment": "API35 x86_64 translated ARM64",
+  "cases": [
+    {
+      "name": "boundary",
+      "samples": 544768,
+      "end_frames": [
+        430400,
+        544768
+      ],
+      "edits": 0,
+      "reference_words": 9,
+      "pcm_sha256": "ec3874b4561d3ef6e1dd843b83e3e610f8d451e8d7ae27662384a5afd911be32"
+    },
+    {
+      "name": "noise",
+      "samples": 544768,
+      "end_frames": [
+        448000,
+        544768
+      ],
+      "edits": 0
+    },
+    {
+      "name": "silence",
+      "samples": 544768,
+      "end_frames": [
+        446400,
+        544768
+      ],
+      "edits": 0
+    },
+    {
+      "name": "repetition",
+      "samples": 544768,
+      "end_frames": [
+        446400,
+        544768
+      ],
+      "edits": 0,
+      "reference_words": 18
+    }
+  ],
+  "checks": "Actual CI logs and ZIP bytes read in container; SHA256 and CRC verified. Results and comparison JSON inspected. Raw PCM not retained for independent reconstruction.",
+  "limits": "Direct instrumentation of four frozen synthetic cases only. No new FLEURS WER, formal QA04 PASS, physical measurement, or validation of combined product."
+}
