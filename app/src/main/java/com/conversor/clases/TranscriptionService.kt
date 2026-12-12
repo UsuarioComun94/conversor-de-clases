@@ -145,6 +145,7 @@ class TranscriptionService : Service() {
     private fun process(source: Uri, startId: Int) {
         var engine: ParakeetOffline? = null
         val text = StringBuilder()
+        var recognizedContent = false
         val out = File(filesDir, OUTPUT_FILE)
         try {
             val debugAudit = if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
@@ -182,7 +183,10 @@ class TranscriptionService : Service() {
                 val startMs = confirmedAudioMs
                 val endMs = audioFrames * 1000L / 16_000L
                 Log.i(TAG, "BLOQUE_INICIO numero=$index muestras=${samples.size} comienzo_audio_ms=$startMs fin_audio_ms=$endMs motor=parakeet_ultra")
-                val part = engine!!.transcribe(samples)
+                val raw = engine!!.transcribe(samples)
+                val rendered = RecognitionText.render(raw)
+                val part = rendered.text
+                recognizedContent = recognizedContent || rendered.hasRecognizedContent
                 ProcessingRules.appendSegment(text, part)
                 runCatching {
                     debugAudit?.appendText(org.json.JSONObject()
@@ -191,6 +195,8 @@ class TranscriptionService : Service() {
                         .put("endMs", endMs)
                         .put("timestampSource", "chunk_bounds_not_word_timestamps")
                         .put("text", part)
+                        .put("rawText", raw)
+                        .put("uncertaintyCount", rendered.uncertaintyCount)
                         .toString() + "\n")
                 }
                 done = index
@@ -201,7 +207,7 @@ class TranscriptionService : Service() {
                 publish("running", "Bloque $index completado", done, total)
                 Log.i(TAG, "BLOQUE_FIN numero=$index ms=$lastBlockMs audio_segundos=${endMs / 1000L} caracteres=${part.length}")
             }
-            check(text.isNotBlank()) { "No se detectó voz reconocible en el video" }
+            check(recognizedContent) { "No se detectó voz reconocible en el video" }
             total = done
             publish("completed", "Transcripción completa. Lista para guardar.", done, total)
             Log.i(TAG, "TRANSCRIPCION_FIN bloques=$done")
