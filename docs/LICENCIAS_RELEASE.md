@@ -14,3 +14,6 @@ Conservar el `NOTICE.txt` ya empaquetado. Antes de liberar, incorporar las atrib
 
 ## Inspección del AAR fijado
 Se comprobó el SHA256 `0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698` y se listó su contenido. Por ABI contiene `libonnxruntime.so`, `libsherpa-onnx-c-api.so`, `libsherpa-onnx-cxx-api.so` y `libsherpa-onnx-jni.so`. No aparecieron entradas cuyo nombre incluyera LICENSE/NOTICE en el AAR; esto no prueba ausencia de texto de licencia dentro de un binario. La configuración de producto solo empaqueta arm64-v8a. Para la entrega final, trazar versión y licencias de ONNX Runtime/vinculaciones adicionales y conservar textos y avisos en la APK firmada, sin suponer que el AAR ya los incorpora.
+
+## M5 (2026-12-13)
+Se empaqueta copia exacta de LICENSE sherpa-onnx v1.13.6 y se amplía atribución en NOTICE. Las fichas públicas actuales de PiterQ, Moondream y NVIDIA declaran CC BY 4.0; no se logró consultar por web la ficha PiterQ de la revisión fijada durante esta sesión. Se conserva evidencia previa sin presentarla como una nueva corroboración. Revisión de ONNX Runtime, avisos de dependencias nativas y titularidad del código/logo continúa pendiente. No se autoriza redistribución aún.

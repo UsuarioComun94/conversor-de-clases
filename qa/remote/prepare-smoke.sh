@@ -3,7 +3,7 @@ set -euo pipefail
 mode="${1:-smoke}"
 [[ "$mode" == smoke || "$mode" == pipeline || "$mode" == compile ]] || exit 2
 # Freeze every tracked application/build input against the integrated product commit.
-git diff --exit-code 8b268e502af4a3576567d555377dcff9c6705949 HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+git diff --exit-code 837e51a161360a840c0c04969aff7d964add56e4 HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 git diff --exit-code HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"

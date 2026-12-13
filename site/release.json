@@ -1,0 +1,16 @@
+{
+  "status": "NOT_PUBLISHED",
+  "download_url": null,
+  "version": null,
+  "apk_sha256": null,
+  "certificate_sha256": null,
+  "qa_approved": false,
+  "licenses_approved": false,
+  "publication_authorized": false,
+  "latest_debug_build": {
+    "commit": "02508b2c1777d3706355398a4874283911481e60",
+    "run": 49022897725,
+    "bytes": 986958622,
+    "sha256": "9c2146950bd4e118e18fe805e2707ec9fd978afc358f3b1c81116da7263f5621"
+  }
+}

@@ -1,0 +1,3 @@
+# Comprobaciones host M5
+
+Archivos compilados/parseados en contenedor local, copias exactas comprobadas con git hash-object: scripts/release_manifest.py 9da04f59c8da4adefaabd797ce8cd7c56323a72d y scripts/build-rc-local.sh 9b591e18f2c42086ca862353f96fcd4a0f741cad. bash -n y python3 -m py_compile sin errores. Prueba Python con ZIP sintético y respuestas simuladas de apksigner/aapt2: 8/8 (aceptación controlada, rechazo de certificado incorrecto, debug, versión, SDK, ABI, pesos y aviso ausente). Los tres flags de publicación permanecen false. Prueba CI=true del shell: salida 2, rechaza entorno CI. No SDK disponible, no firma real ni compilación Android M5. No extrapolar respuestas simuladas.
