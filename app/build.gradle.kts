@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val rcCode = providers.gradleProperty("rcVersionCode").orNull
+val rcName = providers.gradleProperty("rcVersionName").orNull
+require((rcCode == null) == (rcName == null)) { "Provide both RC version properties or neither" }
+if (rcCode != null) {
+    require((rcCode.toIntOrNull() ?: 0) in 3..2100000000) { "RC versionCode must advance beyond 2" }
+    require(Regex("[0-9]+\\.[0-9]+\\.[0-9]+-rc[1-9][0-9]*").matches(requireNotNull(rcName))) { "Invalid RC versionName" }
+}
+
 android {
     namespace = "com.conversor.clases"
     compileSdk = 36
@@ -11,8 +19,8 @@ android {
         applicationId = "com.conversor.clases.parakeet"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = rcCode?.toInt() ?: 2
+        versionName = rcName ?: "0.2"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
