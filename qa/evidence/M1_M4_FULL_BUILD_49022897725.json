@@ -1,0 +1,38 @@
+{
+  "status": "FULL_DEBUG_BUILD_ONLY",
+  "commit": "02508b2c1777d3706355398a4874283911481e60",
+  "apk_sha256": "9c2146950bd4e118e18fe805e2707ec9fd978afc358f3b1c81116da7263f5621",
+  "apk_bytes": 986958622,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "assets_sha256": {
+    "encoder.int8.onnx": "5f9e77e3bb2a540413815921b3bdb061e260ab33507cfe7723ada07a42e3fa82",
+    "decoder.int8.onnx": "6459be92577be074cf99e6636232331561e15f9b4939fa0e0b3a30c3339d9a39",
+    "joiner.int8.onnx": "3f043b74924f86c5826fe6d873207cc8bda4a95981ce9b8d2dad8032f701bcaf",
+    "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+  },
+  "junit": {
+    "tests": 49,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "runtime_verified": false,
+  "release_signed": false,
+  "run": 49022897725,
+  "job": 150788504870,
+  "lint": {
+    "errors": 0,
+    "warnings": 44
+  },
+  "gradle_duration_seconds": 143,
+  "artifact": {
+    "id": 16637268259,
+    "bytes": 604,
+    "sha256": "4a5089be40e0213bd9e596694782c1d665da8d83de70bfd5e2a78cc304eaeffd",
+    "zip_crc_verified": true,
+    "verified_in_container": true
+  },
+  "limits": "APK generated in CI but not retained/uploaded; artifact contains build.json only. No runtime, release certificate, physical QA or license approval."
+}
