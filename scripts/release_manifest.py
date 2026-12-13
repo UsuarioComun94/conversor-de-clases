@@ -43,7 +43,7 @@ def inspect(apk, sdk_tools, expected_cert, version_code, version_name, commit):
         for name, expected in ASSETS.items():
             with z.open("assets/models/parakeet_ultra/" + name) as stream:
                 require(digest(stream) == expected, "Model hash mismatch: " + name)
-        for name in ("NOTICE.txt", "SHERPA-APACHE-2.0.txt"):
+        for name in ("NOTICE.txt", "SHERPA-APACHE-2.0.txt", "ONNXRUNTIME-MIT.txt", "ONNXRUNTIME-THIRD-PARTY.txt"):
             require(z.getinfo("assets/licenses/" + name).file_size > 0, "License asset missing")
         native = sorted(n for n in names if n.startswith("lib/") and n.endswith(".so"))
     with apk.open("rb") as stream:
