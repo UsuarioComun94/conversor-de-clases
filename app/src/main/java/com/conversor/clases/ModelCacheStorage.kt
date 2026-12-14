@@ -44,7 +44,7 @@ internal object ModelCacheStorage {
         val needed = requiredBytes(missing)
         if (needed == 0L) return
         if (usableBytes() < needed) {
-            throw IOException("Espacio insuficiente para preparar el modelo. Liberá al menos ${(needed / 1_048_576L) + if (needed % 1_048_576L == 0L) 0 else 1} MiB disponibles en el almacenamiento de la app.")
+            throw StoragePressureException("Espacio insuficiente para preparar el modelo. Liberá al menos ${(needed / 1_048_576L) + if (needed % 1_048_576L == 0L) 0 else 1} MiB disponibles en el almacenamiento de la app.")
         }
         val buffer = ByteArray(1024 * 1024)
         for (asset in missing) {

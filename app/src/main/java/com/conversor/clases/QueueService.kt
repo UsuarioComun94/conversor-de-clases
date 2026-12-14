@@ -94,12 +94,22 @@ class QueueService : Service() {
                     status = "Hay un trabajo interrumpido. Elegí Reanudar o Cancelar."
                     return
                 }
-                if (!stop) processor.resume(previous.single().id)
+                if (!stop) {
+                    val result = processor.resume(previous.single().id)
+                    if (result.state == PersistentJobQueue.State.INTERRUPTED) {
+                        status = result.message
+                        return
+                    }
+                }
             } else check(resume == null) { "El trabajo ya no está interrumpido" }
             while (!stop) {
                 status = "Procesando siguiente archivo"
                 notifications.notify(NOTIFICATION_ID, notification())
-                if (processor.processNext() == null) break
+                val result = processor.processNext() ?: break
+                if (result.state == PersistentJobQueue.State.INTERRUPTED) {
+                    status = result.message
+                    return
+                }
             }
             status = if (interrupted) "Cola pausada; reanudación disponible si hay un trabajo interrumpido"
                 else if (stop) "Cola detenida; resultados conservados" else "Cola finalizada"

@@ -17,7 +17,7 @@ class OutputStorageTest {
         val data = "aé"
         var usable = 20L
         val storage = OutputStorage({ usable }, 10L)
-        assertThrows(IOException::class.java) { storage.writeText(target, data, archive) }
+        assertThrows(StoragePressureException::class.java) { storage.writeText(target, data, archive) }
         assertEquals("previous", target.readText())
         assertFalse(archive.exists())
         usable = 21L
@@ -31,7 +31,7 @@ class OutputStorageTest {
         val unrelated = dir.newFile("other.tmp")
         var space = 100L
         val storage = OutputStorage({ space }, 8L)
-        assertThrows(IOException::class.java) {
+        assertThrows(StoragePressureException::class.java) {
             storage.publish(target, 5L) { staged ->
                 staged.writeText("new")
                 space = 7L

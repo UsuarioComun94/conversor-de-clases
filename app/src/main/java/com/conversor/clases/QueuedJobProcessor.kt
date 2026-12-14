@@ -52,6 +52,8 @@ internal class QueuedJobProcessor(
                     AudioOutput.write(context, source, queue.resultFile(job.id, "m4a"), cancelled)
                 } catch (e: CancellationException) {
                     throw e
+                } catch (e: StoragePressureException) {
+                    throw e
                 } catch (e: Exception) {
                     if (job.source.mode == PersistentJobQueue.Mode.AUDIO) throw e
                     audioError = e
@@ -68,6 +70,8 @@ internal class QueuedJobProcessor(
         } catch (e: CancellationException) {
             return if (interrupted()) queue.interrupt(job.id, "Interrumpido; se conserva el progreso confirmado")
             else queue.finish(job.id, PersistentJobQueue.State.CANCELLED, "Cancelado; se conserva el progreso confirmado")
+        } catch (e: StoragePressureException) {
+            return queue.interrupt(job.id, "Espacio insuficiente; liberá espacio y reanudá el trabajo. " + e.message)
         } catch (e: Exception) {
             return if (interrupted() && cancelled()) queue.interrupt(job.id, "Interrumpido; se conserva el progreso confirmado")
             else queue.finish(job.id, PersistentJobQueue.State.FAILED, e.message ?: "No se pudo procesar el archivo")

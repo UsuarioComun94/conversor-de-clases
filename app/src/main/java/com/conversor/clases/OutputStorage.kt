@@ -6,6 +6,8 @@ import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+internal class StoragePressureException(message: String) : IOException(message)
+
 /** Advisory budgets plus atomic publication; native writers may still fail after a preflight. */
 internal class OutputStorage(
     private val usable: (File) -> Long = { it.usableSpace },
@@ -17,7 +19,7 @@ internal class OutputStorage(
         require(additional >= 0L)
         val available = usable(directory)
         if (available < reserve || additional > available - reserve) {
-            throw IOException("Espacio insuficiente para guardar el resultado. El archivo anterior no se reemplazó.")
+            throw StoragePressureException("Espacio insuficiente para guardar el resultado. El archivo anterior no se reemplazó.")
         }
         return available - reserve
     }
