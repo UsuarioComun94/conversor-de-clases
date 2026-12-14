@@ -49,7 +49,14 @@ internal class QueuedJobProcessor(
             var audioError: Exception? = null
             if (job.source.mode != PersistentJobQueue.Mode.TEXT) {
                 try {
-                    AudioOutput.write(context, source, queue.resultFile(job.id, "m4a"), cancelled)
+                    val target = queue.resultFile(job.id, "m4a")
+                    val marker = File(folder, "audio.checkpoint")
+                    if (!AudioCheckpoint.matches(marker, identity, target, ::checkCancellation)) {
+                        AudioOutput.write(context, source, target, cancelled)
+                        checkCancellation()
+                        check(sourceHash(source) == identity) { "El archivo original cambió durante la extracción" }
+                        storage.writeText(marker, AudioCheckpoint.record(identity, target, ::checkCancellation))
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: StoragePressureException) {
