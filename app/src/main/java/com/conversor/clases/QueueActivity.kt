@@ -240,15 +240,15 @@ class QueueActivity : Activity() {
                             else job.state == PersistentJobQueue.State.COMPLETED)
                         val file = queue.resultFile(id, kind)
                         check(file.isFile && file.length() > 0)
-                        val expected = file.length()
-                        file.inputStream().use { input ->
-                            checkNotNull(contentResolver.openOutputStream(target, "w")).use { output ->
-                                check(input.copyTo(output, 128 * 1024) == expected)
-                            }
-                        }
+                        ExportIntegrity.copy(file,
+                            { contentResolver.openOutputStream(target, "wt") ?: throw java.io.IOException("Destino no disponible") },
+                            { contentResolver.openInputStream(target) ?: throw java.io.IOException("No se puede releer el destino") })
                     } finally { token?.let(ExecutionLease::release) }
                 }
-                runOnUiThread { if (!closed) say(if (result.isSuccess) "Archivo guardado" else "Error al guardar; resultado local conservado") }
+                runOnUiThread { if (!closed) say(result.fold({
+                    if (it == ExportIntegrity.Result.VERIFIED) "Archivo guardado y verificado"
+                    else "Archivo escrito; destino sin verificar. Resultado local conservado."
+                }, { "Error al guardar; resultado local conservado" })) }
             }
         }
     }

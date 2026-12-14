@@ -56,6 +56,7 @@ class MainActivity : Activity() {
     private var pendingServiceStart = false
     private var audioError: String? = null
     private var currentScreen = ""
+    private var pendingExportGeneration: String? = null
 
     private lateinit var home: LinearLayout
     private lateinit var progressScreen: LinearLayout
@@ -184,6 +185,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingExportGeneration = savedInstanceState?.getString("pending_export_generation")
         window.statusBarColor = Color.WHITE
         window.navigationBarColor = BG
         @Suppress("DEPRECATION")
@@ -404,9 +406,29 @@ class MainActivity : Activity() {
 
     private fun safeBaseName(): String = ProcessingRules.safeBaseName(videoName)
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("pending_export_generation", pendingExportGeneration)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun resultGeneration(): String? {
+        val previous = outputPrefs.getString(ResultGeneration.KEY, null)
+        if (ResultGeneration.matches(previous, previous)) return previous
+        val next = java.util.UUID.randomUUID().toString()
+        return if (outputPrefs.edit().putString(ResultGeneration.KEY, next).commit()) next else null
+    }
+
+    private fun invalidateResultGeneration(): Boolean =
+        outputPrefs.edit().remove(ResultGeneration.KEY).commit()
+
     private fun saveDocument(type: String, name: String, code: Int) {
         if (!resultIsCurrent(if (code == SAVE_TEXT) "txt" else "m4a")) {
             Toast.makeText(this, "No hay un archivo de este proceso para guardar", Toast.LENGTH_LONG).show()
+            return
+        }
+        pendingExportGeneration = resultGeneration()
+        if (pendingExportGeneration == null) {
+            Toast.makeText(this, "No se pudo identificar el resultado", Toast.LENGTH_LONG).show()
             return
         }
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -419,8 +441,11 @@ class MainActivity : Activity() {
     @Deprecated("API de selección de documentos compatible con el proyecto")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK) return
-        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK || data?.data == null) {
+            if (requestCode == SAVE_TEXT || requestCode == SAVE_AUDIO) pendingExportGeneration = null
+            return
+        }
+        val uri = data.data ?: return
         when (requestCode) {
             PICK_VIDEO -> {
                 if (isTranscribing()) {
@@ -438,8 +463,12 @@ class MainActivity : Activity() {
                 getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE).edit()
                     .putString(TranscriptionService.KEY_STATE, "idle").apply()
             }
-            SAVE_TEXT -> exportFile(transcriptFile, uri, "TXT")
-            SAVE_AUDIO -> exportFile(audioFile, uri, "M4A")
+            SAVE_TEXT, SAVE_AUDIO -> {
+                val generation = pendingExportGeneration
+                pendingExportGeneration = null
+                if (requestCode == SAVE_TEXT) exportFile(transcriptFile, uri, "TXT", generation)
+                else exportFile(audioFile, uri, "M4A", generation)
+            }
         }
     }
 
@@ -448,7 +477,12 @@ class MainActivity : Activity() {
             Toast.makeText(this, "No hay un archivo de este proceso para compartir", Toast.LENGTH_LONG).show()
             return
         }
-        val uri = Uri.parse("content://${packageName}.files/$kind")
+        if (extracting || isTranscribing()) {
+            Toast.makeText(this, "Esperá a que termine el proceso para compartir", Toast.LENGTH_LONG).show()
+            return
+        }
+        val generation = resultGeneration() ?: return
+        val uri = Uri.parse("content://${packageName}.files/$generation/$kind")
         val mime = if (kind == "txt") "text/plain" else "audio/mp4"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mime
@@ -459,21 +493,26 @@ class MainActivity : Activity() {
         startActivity(Intent.createChooser(intent, "Compartir resultado"))
     }
 
-    private fun exportFile(file: File, uri: Uri, type: String) {
-        if (!resultIsCurrent(if (type == "TXT") "txt" else "m4a")) {
-            Toast.makeText(this, "$type no disponible", Toast.LENGTH_LONG).show()
-            return
+    private fun exportFile(file: File, uri: Uri, type: String, generation: String?) {
+        val kind = if (type == "TXT") "txt" else "m4a"
+        fun validate() {
+            check(ResultGeneration.matches(generation, outputPrefs.getString(ResultGeneration.KEY, null)) &&
+                resultIsCurrent(kind)) { "El resultado seleccionado cambió" }
         }
         Thread {
             val outcome = runCatching {
-                contentResolver.openOutputStream(uri, "w")?.use { output ->
-                    file.inputStream().use { input -> input.copyTo(output, 128 * 1024) }
-                } ?: error("No se pudo abrir la carpeta de destino")
+                validate()
+                ExportIntegrity.copy(file,
+                    { contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("Destino no disponible") },
+                    { contentResolver.openInputStream(uri) ?: throw java.io.IOException("No se puede releer el destino") },
+                    ::validate)
             }
             runOnUiThread {
-                Toast.makeText(this,
-                    if (outcome.isSuccess) "$type guardado correctamente" else "Error al guardar: ${outcome.exceptionOrNull()?.message}",
-                    Toast.LENGTH_LONG).show()
+                val message = outcome.fold({
+                    if (it == ExportIntegrity.Result.VERIFIED) "$type guardado y verificado"
+                    else "$type escrito; no se pudo verificar el destino. Conservá el resultado local."
+                }, { "Error al guardar; resultado local conservado. ${it.message}" })
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
         }.start()
     }
@@ -482,6 +521,10 @@ class MainActivity : Activity() {
 
     private fun resumeLastTranscription() {
         if (extracting || isTranscribing() || ExecutionLease.busy) return
+        if (!invalidateResultGeneration()) {
+            Toast.makeText(this, "No se pudo invalidar el resultado anterior", Toast.LENGTH_LONG).show()
+            return
+        }
         val prefs = getSharedPreferences(TranscriptionService.PREFS, MODE_PRIVATE)
         val previousTitle = prefs.getString(TranscriptionService.KEY_JOB_TITLE, "Clase") ?: "Clase"
         videoName = previousTitle
@@ -519,6 +562,10 @@ class MainActivity : Activity() {
     private fun startProcessing(uri: Uri) {
         if (extracting || isTranscribing() || ExecutionLease.busy) {
             Toast.makeText(this, "Ya hay un proceso activo", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!invalidateResultGeneration()) {
+            Toast.makeText(this, "No se pudo invalidar el resultado anterior", Toast.LENGTH_LONG).show()
             return
         }
         cancelExtraction = false

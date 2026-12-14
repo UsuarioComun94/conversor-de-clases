@@ -14,11 +14,21 @@ import java.io.FileNotFoundException
 class ResultFileProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
 
+    private fun validateGeneration(uri: Uri) {
+        val prefs = context?.getSharedPreferences(ResultGeneration.PREFS, android.content.Context.MODE_PRIVATE)
+            ?: throw FileNotFoundException("Aplicación no disponible")
+        if (uri.pathSegments.size != 2 ||
+            !ResultGeneration.matches(uri.pathSegments[0], prefs.getString(ResultGeneration.KEY, null))) {
+            throw FileNotFoundException("Resultado anterior no disponible")
+        }
+    }
+
     private fun resolve(uri: Uri): Pair<File, String> {
+        validateGeneration(uri)
         val dir = context?.filesDir ?: throw FileNotFoundException("Aplicación no disponible")
-        val item = when (uri.path) {
-            "/txt" -> "transcription_partial.txt" to "text/plain"
-            "/m4a" -> "audio_result.m4a" to "audio/mp4"
+        val item = when (uri.pathSegments[1]) {
+            "txt" -> "transcription_partial.txt" to "text/plain"
+            "m4a" -> "audio_result.m4a" to "audio/mp4"
             else -> throw FileNotFoundException("Archivo no autorizado")
         }
         val file = File(dir, item.first)
@@ -28,7 +38,14 @@ class ResultFileProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw SecurityException("Solamente lectura")
-        return ParcelFileDescriptor.open(resolve(uri).first, ParcelFileDescriptor.MODE_READ_ONLY)
+        val descriptor = ParcelFileDescriptor.open(resolve(uri).first, ParcelFileDescriptor.MODE_READ_ONLY)
+        try {
+            validateGeneration(uri)
+            return descriptor
+        } catch (e: Exception) {
+            descriptor.close()
+            throw e
+        }
     }
 
     override fun getType(uri: Uri): String = resolve(uri).second
