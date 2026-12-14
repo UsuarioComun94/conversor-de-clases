@@ -27,6 +27,7 @@ internal object ModelCacheStorage {
         return needed
     }
 
+    @Synchronized
     fun initialize(
         directory: File,
         assets: List<Asset>,
@@ -35,6 +36,7 @@ internal object ModelCacheStorage {
     ) {
         require(assets.map { it.name }.toSet().size == assets.size)
         check(directory.isDirectory || directory.mkdirs()) { "No se pudo preparar la carpeta del modelo." }
+        ModelStageRecovery.discardAbandoned(directory)
         val missing = assets.filter { asset ->
             val old = File(directory, asset.name)
             !Files.isRegularFile(old.toPath(), LinkOption.NOFOLLOW_LINKS) || !asset.accepts(old.length())
