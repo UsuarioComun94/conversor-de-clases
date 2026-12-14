@@ -20,18 +20,14 @@ internal object AudioOutput {
             val extractor = MediaExtractor()
             try {
                 extractor.setDataSource(context, input, null)
-                val index = (0 until extractor.trackCount).firstOrNull {
-                    extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == "audio/mp4a-latm"
-                }
-                if (index == null) {
-                    val hasAudio = (0 until extractor.trackCount).any {
-                        extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-                    }
-                    check(hasAudio) { "El archivo no tiene una pista de audio" }
+                val index = AudioTrackChoice.firstAudioIndex(extractor.trackCount) {
+                    extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)
+                } ?: error("El archivo no tiene una pista de audio")
+                val format = extractor.getTrackFormat(index)
+                if (!AudioTrackChoice.canRemux(format.getString(MediaFormat.KEY_MIME))) {
                     AacFallback.encode(context, input, temp, budget, cancelled)
                     return@publishAudio
                 }
-                val format = extractor.getTrackFormat(index)
                 val muxer = MediaMuxer(temp.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
                 try {
                     val track = muxer.addTrack(format)
