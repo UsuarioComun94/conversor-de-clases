@@ -1,4 +1,4 @@
-name: QA Android - PREC01 pipeline multimedia
+name: QA Android - P0 audio y trazabilidad nativa
 on:
   workflow_dispatch:
     inputs:
@@ -49,6 +49,25 @@ jobs:
           python3 -m unittest discover -s qa/local -p 'test_*.py' -v
       - name: Preparar APK con dependencias fijadas
         run: bash qa/remote/prepare-smoke.sh pipeline
+      - name: Inventario de APK y comparacion nativa
+        id: native_audit
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/p0-native-evidence"
+          mkdir -p "$dir"
+          python3 scripts/audit_apk_native.py app/build/outputs/apk/debug/app-debug.apk app/libs/sherpa-onnx-1.13.6.aar app/src/main/assets/licenses > "$dir/apk-inventory.tmp"
+          mv "$dir/apk-inventory.tmp" "$dir/apk-inventory.json"
+          cat "$dir/apk-inventory.json"
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 'https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.27.1/onnxruntime-android-1.27.1.zip' -o "$RUNNER_TEMP/ort-1.27.1.zip"
+          rc=0
+          python3 scripts/audit_native.py app/libs/sherpa-onnx-1.13.6.aar "$RUNNER_TEMP/ort-1.27.1.zip" > "$dir/ort-match.tmp" || rc=$?
+          rm -f "$RUNNER_TEMP/ort-1.27.1.zip"
+          if [[ "$rc" != 0 && "$rc" != 2 ]]; then exit "$rc"; fi
+          mv "$dir/ort-match.tmp" "$dir/ort-match.json"
+          cat "$dir/ort-match.json"
+          if [[ "$rc" == 2 ]]; then echo "::warning::Identidad binaria ORT no demostrada; revision pendiente"; fi
       - name: Liberar temporales de compilacion y preservar APK
         shell: bash
         run: |
@@ -60,7 +79,7 @@ jobs:
           rm -rf app/build/intermediates app/build/tmp app/build/kotlin app/src/main/assets/models/parakeet_ultra
           df -h .
           sha256sum app/build/outputs/apk/debug/app-debug.apk
-      - name: Ejecutar ruta real DocumentsUI y MainActivity
+      - name: Ejecutar cuatro casos de audio en DocumentsUI y MainActivity
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -150,22 +169,28 @@ jobs:
           export PATH="$sdk/platform-tools:$PATH"
           serial=$("$adb" get-serialno | tr -d '\r')
           test -n "$serial"
-          python3 qa/local/media_gate.py fixtures "$RUNNER_TEMP/m11-fixtures"
-          python3 qa/local/media_gate.py android "$RUNNER_TEMP/m11-fixtures/Conversor_QA_M11.mp4" "$RUNNER_TEMP/m11-evidence" --serial "$serial"
-          python3 - "$RUNNER_TEMP/m11-evidence/m11-pass.json" "$apk" <<'PY'
-          import hashlib, json, pathlib, sys
-          report = json.loads(pathlib.Path(sys.argv[1]).read_text())
-          with open(sys.argv[2], "rb") as f:
-              assert hashlib.file_digest(f, "sha256").hexdigest() == report["apkSha256"], "APK hash mismatch"
-          print(json.dumps(report, ensure_ascii=False, indent=2))
-          PY
-          echo "M11_PIPELINE_PASS" >> "$GITHUB_STEP_SUMMARY"
-      - name: Evidencia sintetica sin datos privados
+          python3 qa/local/p0_audio_gate.py fixtures "$RUNNER_TEMP/p0-audio-fixtures"
+          python3 qa/local/p0_audio_gate.py android --serial "$serial" --apk "$apk" --disposable-emulator "$RUNNER_TEMP/p0-audio-fixtures" "$RUNNER_TEMP/p0-audio-evidence"
+          echo "DIRECTED_ANDROID_AUDIO_CASES_ONLY" >> "$GITHUB_STEP_SUMMARY"
+      - name: Conservar evidencia sintetica y nativa
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: m11-evidence
+          name: p0-audio-native-evidence
           path: |
-            ${{ runner.temp }}/m11-evidence/
-          if-no-files-found: ignore
-          retention-days: 3
+            ${{ runner.temp }}/p0-audio-evidence/*.json
+            ${{ runner.temp }}/p0-audio-evidence/*.xml
+            ${{ runner.temp }}/p0-native-evidence/*.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Exigir informe nativo sin declarar licencia aprobada
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ '${{ steps.native_audit.outcome }}' != success ]]; then
+            echo "::error::Inventario o comparacion nativa no completados; revisar evidencia"
+            exit 1
+          fi
+          test -s "$RUNNER_TEMP/p0-native-evidence/apk-inventory.json"
+          test -s "$RUNNER_TEMP/p0-native-evidence/ort-match.json"
