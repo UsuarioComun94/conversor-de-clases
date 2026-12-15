@@ -1,0 +1,43 @@
+{
+  "status": "FULL_DEBUG_BUILD_ONLY",
+  "run": 49442524910,
+  "job": 152195311510,
+  "branch": "feat/p0-release-hardening",
+  "commit": "5dc7a2d8e0e3698dfe379c155e07edc0fc89347a",
+  "conclusion": "success",
+  "started_utc": "2026-12-15T01:56:24Z",
+  "updated_utc": "2026-12-15T01:59:41Z",
+  "gradle_seconds": 139,
+  "apk_sha256": "f2503d515bdbc0863f99049126253f5cd284f3212110b9cf8e5078b74dd90632",
+  "apk_bytes": 987299132,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "debug_certificate_sha256": "7178fad5ac34ae6e9179f6adeea6abd3741f8309faa7908e278deee9dd373f80",
+  "assets_sha256": {
+    "encoder.int8.onnx": "5f9e77e3bb2a540413815921b3bdb061e260ab33507cfe7723ada07a42e3fa82",
+    "decoder.int8.onnx": "6459be92577be074cf99e6636232331561e15f9b4939fa0e0b3a30c3339d9a39",
+    "joiner.int8.onnx": "3f043b74924f86c5826fe6d873207cc8bda4a95981ce9b8d2dad8032f701bcaf",
+    "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+  },
+  "junit": {
+    "suites": 12,
+    "tests": 57,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 44
+  },
+  "artifact": {
+    "id": 16834397016,
+    "bytes": 603,
+    "reported_sha256": "a693adf10430205df9112b3291c5988b717a69ff243ea86002e7c0e2755b8991",
+    "downloaded": false
+  },
+  "runtime_verified": false,
+  "release_signed": false,
+  "limits": "Evidence transcribed from successful CI logs and artifact metadata; no independent archive download or Android runtime verification."
+}
