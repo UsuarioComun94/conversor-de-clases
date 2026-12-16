@@ -257,6 +257,8 @@ jobs:
           print('EXPERIMENTAL_NATIVE_REGRESSION_ONLY; no license or publication approval')
           PY
           echo "EXPERIMENTAL_NATIVE_REGRESSION_ONLY" >> "$GITHUB_STEP_SUMMARY"
+          python3 qa/local/queue_recovery_ui.py --serial "$serial" --apk "$apk" --disposable-emulator "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/queue-recovery-evidence"
+          echo "DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY" >> "$GITHUB_STEP_SUMMARY"
       - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
         if: always()
         uses: actions/upload-artifact@v4
@@ -264,6 +266,11 @@ jobs:
           name: no-tts-regression-evidence
           path: |
             ${{ runner.temp }}/no-tts-evidence/
+            ${{ runner.temp }}/no-tts-work/build/build.log
+            ${{ runner.temp }}/queue-recovery-evidence/recovery-report.json
+            ${{ runner.temp }}/queue-recovery-evidence/last-ui.xml
+            ${{ runner.temp }}/queue-recovery-evidence/paused/capture.json
+            ${{ runner.temp }}/queue-recovery-evidence/completed/capture.json
             ${{ runner.temp }}/qa01-corpus-evidence/reconstruction.json
             ${{ runner.temp }}/qa01-evidence/qa01-score.json
             ${{ runner.temp }}/qa01-evidence/m1-regression.json
