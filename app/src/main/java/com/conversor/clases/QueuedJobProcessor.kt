@@ -33,6 +33,7 @@ internal class QueuedJobProcessor(
             checkCancellation()
             val source = Uri.parse(job.source.uri)
             val folder = queue.prepareResults(job.id)
+            AbandonedStages.discardJobOutput(folder)
             val identity = sourceHash(source)
             if (source.authority == context.packageName + ".drive-sources") {
                 check(source.pathSegments.singleOrNull() == identity) { "La descarga local no coincide con su SHA256" }

@@ -30,7 +30,11 @@ internal class PublicDriveImporter(
     private val extensions = setOf("mp4", "mkv", "webm", "mov", "avi", "m4v", "3gp", "mp3", "m4a", "aac", "wav", "flac", "ogg", "opus")
     init { require(apiKey.matches(Regex("[A-Za-z0-9_-]{20,200}"))) { "Clave API inválida" } }
 
-    fun import(link: DriveLink, mode: PersistentJobQueue.Mode): Report {
+    fun import(link: DriveLink, mode: PersistentJobQueue.Mode): Report =
+        AbandonedStages.withDriveImport(root) { importExclusive(link, mode) }
+
+    private fun importExclusive(link: DriveLink, mode: PersistentJobQueue.Mode): Report {
+        checkCancellation()
         val first = metadata(link)
         val pending = ArrayDeque<Item>().apply { add(first) }
         val seen = mutableSetOf<String>()
