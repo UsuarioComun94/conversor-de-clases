@@ -104,7 +104,7 @@ def run(serial, apk, fixture, out):
     apk_sha = file_sha(apk)
     require(shell('sha256sum', paths[0][8:]).split()[0] == apk_sha, 'Installed APK differs')
     require(shell('run-as', PKG, 'id').startswith('uid='), 'Expected debuggable QA package')
-    require('class-queue' not in shell('run-as', PKG, 'ls', 'files').splitlines(), 'Queue is not fresh; no reset performed')
+    require(shell('run-as', PKG, 'sh', '-c', "'if [ -e files/class-queue ]; then echo present; fi'") != 'present', 'Queue is not fresh; no reset performed')
     out.mkdir(parents=True, exist_ok=False)
     if NAME not in shell('ls', '/sdcard/Download').splitlines():
         adb('push', fixture, REMOTE)
