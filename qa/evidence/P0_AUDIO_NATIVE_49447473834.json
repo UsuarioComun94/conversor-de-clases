@@ -1,0 +1,180 @@
+{
+  "run": 49447473834,
+  "job": 152212274292,
+  "commit": "26b5c7309fa315cc5c8f49946a89d3e8e780e019",
+  "branch": "feat/p0-release-hardening",
+  "host_tests": 76,
+  "artifact": {
+    "id": 16836673687,
+    "bytes": 6727,
+    "sha256": "250f5874272aaeaff3e31a2806cf018004ba48fe6007af3ebaaf2507b49ffc2b",
+    "downloaded": false
+  },
+  "reports": [
+    {
+      "status": "NATIVE_INVENTORY_ONLY",
+      "apk_sha256": "b879b9eab32298758dc61048715c2fee199752996f8c49ad82daa04939c558ae",
+      "aar_sha256": "0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698",
+      "libraries": {
+        "libonnxruntime.so": {
+          "sha256": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+          "bytes": 21684880,
+          "dt_needed": [
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so"
+          ],
+          "aar_sha256": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+          "provenance": "EXACT_AAR_MEMBER",
+          "external_dt_needed": [
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so"
+          ]
+        },
+        "libsherpa-onnx-c-api.so": {
+          "sha256": "09adcb8f64b55b1a0d029e3acd3ade0ff41e0b887978253254e832bec7c5bd0f",
+          "bytes": 4453424,
+          "dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so",
+            "libonnxruntime.so"
+          ],
+          "aar_sha256": "09adcb8f64b55b1a0d029e3acd3ade0ff41e0b887978253254e832bec7c5bd0f",
+          "provenance": "EXACT_AAR_MEMBER",
+          "external_dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so"
+          ]
+        },
+        "libsherpa-onnx-cxx-api.so": {
+          "sha256": "986dac2b94bf1da10112c2ce69a3f15439e5f04061d5891cf970f2eeaccb213d",
+          "bytes": 440760,
+          "dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so",
+            "libonnxruntime.so",
+            "libsherpa-onnx-c-api.so"
+          ],
+          "aar_sha256": "986dac2b94bf1da10112c2ce69a3f15439e5f04061d5891cf970f2eeaccb213d",
+          "provenance": "EXACT_AAR_MEMBER",
+          "external_dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so"
+          ]
+        },
+        "libsherpa-onnx-jni.so": {
+          "sha256": "bb7943f0b4655254e11176837c41e8a4127e06fbde60ddf4fce0e82839f1a206",
+          "bytes": 4758784,
+          "dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so",
+            "libonnxruntime.so"
+          ],
+          "aar_sha256": "bb7943f0b4655254e11176837c41e8a4127e06fbde60ddf4fce0e82839f1a206",
+          "provenance": "EXACT_AAR_MEMBER",
+          "external_dt_needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "liblog.so",
+            "libm.so"
+          ]
+        }
+      },
+      "notice_sha256": {
+        "NOTICE.txt": "bc4ce7034000cd0693db81a06918eebaf567676bb02a418eb68ba1be696aa78f",
+        "SHERPA-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "ONNXRUNTIME-MIT.txt": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+        "ONNXRUNTIME-THIRD-PARTY.txt": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+      },
+      "all_native_exact_aar": true,
+      "licenses_approved": false,
+      "publication_authorized": false,
+      "limitations": "DT_NEEDED does not enumerate static dependencies. Nonidentical binaries require review; stripping may change hashes."
+    },
+    {
+      "status": "EXACT_NATIVE_MATCH",
+      "aar": {
+        "archive_sha256": "0012d9a28f15bd6fb966b62b70a75da3990512fdccce28b83098248ce4be1698",
+        "native_sha256": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+        "native_bytes": 21684880,
+        "native_members": [
+          "jni/arm64-v8a/libonnxruntime.so",
+          "jni/arm64-v8a/libsherpa-onnx-c-api.so",
+          "jni/arm64-v8a/libsherpa-onnx-cxx-api.so",
+          "jni/arm64-v8a/libsherpa-onnx-jni.so"
+        ],
+        "notice_members": []
+      },
+      "onnxruntime_zip": {
+        "archive_sha256": "defade26209f72cf4fa9769b18052c842833d6bef12924595d26f03b995548ca",
+        "native_sha256": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+        "native_bytes": 21684880,
+        "native_members": [
+          "jni/arm64-v8a/libonnxruntime.so",
+          "jni/arm64-v8a/libonnxruntime4j_jni.so"
+        ],
+        "notice_members": []
+      },
+      "licenses_approved": false,
+      "publication_authorized": false
+    },
+    {
+      "status": "DIRECTED_ANDROID_AUDIO_CASES_ONLY",
+      "apk_sha256": "b879b9eab32298758dc61048715c2fee199752996f8c49ad82daa04939c558ae",
+      "device": "emulator-5554",
+      "cases": [
+        {
+          "case": "aac_first",
+          "status": "HOST_SYNTHETIC_AUDIO_CHECK_ONLY",
+          "source_sha256": "362eb41e8e41e598b3c17239986c941b8198ba2200fcf9e34eb96190b2e8fcd2",
+          "output_sha256": "f18fd295ca1438100bee243563362c939787bc28e0f642af89a0a9cdef0186fc",
+          "first_tone_power": 4075552.2659972105,
+          "second_tone_power": 0.3647524645656307,
+          "source_seconds": 3,
+          "output_seconds": 3.008
+        },
+        {
+          "case": "opus_first",
+          "status": "HOST_SYNTHETIC_AUDIO_CHECK_ONLY",
+          "source_sha256": "f42f5ceb33c274bb2904149db757063d84c5bfe658397ddf0f66c68d69d1c6f2",
+          "output_sha256": "6774b642f9861ec28b5fd2457dc06aa38c2f42cf901ee41e2730835c8518d7de",
+          "first_tone_power": 4166904.2260456234,
+          "second_tone_power": 0.0010497214568484738,
+          "source_seconds": 3.021,
+          "output_seconds": 3.008
+        },
+        {
+          "case": "no_audio",
+          "status": "ANDROID_ERROR_WITHOUT_OUTPUT",
+          "source_sha256": "1b21dd1d69242053c50b37c1ac22ff68bfab9e07615e26ef51c7410a986b8eb3"
+        },
+        {
+          "case": "corrupt",
+          "status": "ANDROID_ERROR_WITHOUT_OUTPUT",
+          "source_sha256": "665f3169b12eb21dd790b3440d263b6b2b9a0f0c7ce41cdbe8d84d1f14ad9173"
+        }
+      ],
+      "limits": "Synthetic audio-only cases; no ASR, SAF export, queue, physical or formal release certification"
+    }
+  ],
+  "limits": "CI logs parsed, not independent artifact verification; no physical Android, SAF, queue or legal certification."
+}
