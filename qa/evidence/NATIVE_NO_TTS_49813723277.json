@@ -1,0 +1,53 @@
+{
+  "run": 49813723277,
+  "job": 153477362560,
+  "commit": "cf234b112a0a5d6fb2e5acad530ff94244aa6fd1",
+  "conclusion": "success",
+  "artifact": {
+    "id": 17009873967,
+    "bytes": 24594,
+    "sha256": "d62df02e89e85e4f23099ebe7821f922ebc6517147e554c9a4053697b46f887e",
+    "downloaded": true,
+    "zip_sha_verified": true,
+    "crc_ok": true
+  },
+  "apk_sha256": "b6025e71f4a7d75be89ea063b4bdfcd0a28bba76eb76b6c6487421b78c3c809d",
+  "aar_sha256": "753ae350ea2581c4fead0baaf6ee7905623c301e50769df69fec5b123c2c235b",
+  "native_sha256": {
+    "libonnxruntime.so": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+    "libsherpa-onnx-c-api.so": "f7923f14aa85ccf511ccd809f31555b72e602189d61f8666cf32d5e0e6912632",
+    "libsherpa-onnx-cxx-api.so": "0e0d9cc5909f61fc4461987e0d04020e8c02949a5c284e09d5831ccbb5eb0f37",
+    "libsherpa-onnx-jni.so": "1460df00896e23faba0289f7e2abf5eef591bea29ee8e35f14605104eb0c7b46"
+  },
+  "junit": {
+    "tests": 57,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_exact_aar": true,
+  "tts_configured_off": true,
+  "regression": {
+    "prior_run": 49807690149,
+    "identical_native_hashes": true,
+    "apk_rebuilt": true,
+    "legacy_fleurs_repeated": false
+  },
+  "recovery": {
+    "job_id": "e61c2f00-cfa2-4305-ad2d-7f9166a48e08",
+    "journal_id": "ee80b913-25e2-4d7c-9838-39242df2c3c4",
+    "source_sha256": "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3",
+    "paused_blocks": 1,
+    "completed_blocks": 9,
+    "completed_frames": 3449856,
+    "force_stop_observed": true,
+    "txt_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+    "m4a_sha256": "515f370c797ace9f14e951b07ff95bc5f2edd53a359e1e05c141fb565585dc41",
+    "export_txt_verified": true,
+    "export_m4a_verified": true,
+    "independent_raw_snapshot_review": false
+  },
+  "limits": "Actual API35 translated emulator, one frozen public fixture. No physical, storage exhaustion, cloud, formal human QA or legal approval. Reports verified from artifact, not raw app result files.",
+  "licenses_approved": false,
+  "publication_authorized": false
+}
