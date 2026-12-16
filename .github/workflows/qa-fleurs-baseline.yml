@@ -1,4 +1,4 @@
-name: QA Android - M1 candidato adaptativo FLEURS
+name: QA Android - experimental nativo sin TTS y regresion
 on:
   workflow_dispatch:
     inputs:
@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pipeline:
-    if: ${{ inputs.quota_confirmed == true }}
+    if: ${{ inputs.quota_confirmed == true && github.ref == 'refs/heads/feat/native-no-tts' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,6 +47,40 @@ jobs:
             sudo apt-get install -y -qq espeak-ng ffmpeg
           fi
           python3 -m unittest discover -s qa/local -p 'test_*.py' -v
+      - name: Construir variante nativa experimental sin TTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/no-tts-work"
+          evidence="$RUNNER_TEMP/no-tts-evidence"
+          mkdir "$work" "$evidence"
+          python3 -m unittest discover -s scripts -p 'test_repack_native_aar.py' -v
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager=$(command -v sdkmanager || true)
+          if [[ -z "$manager" ]]; then
+            manager=$(find "$sdk/cmdline-tools" -type f -name sdkmanager -print -quit)
+          fi
+          test -x "$manager"
+          "$manager" --sdk_root="$sdk" 'ndk;27.2.12479018' 'cmake;3.22.1'
+          export PATH="$sdk/cmake/3.22.1/bin:$PATH"
+          cmake --version
+          git clone --depth 1 --branch v1.13.6 https://github.com/k2-fsa/sherpa-onnx.git "$work/sherpa"
+          test "$(git -C "$work/sherpa" rev-parse HEAD)" = 1cb484af5e69d3c7803c1eb0b3b5ab8041e0e911
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 'https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.27.1/onnxruntime-android-1.27.1.zip' -o "$work/ort.zip"
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.6/sherpa-onnx-1.13.6.aar' -o "$work/original.aar"
+          bash scripts/build-native-no-tts.sh "$work/sherpa" "$work/ort.zip" "$sdk/ndk/27.2.12479018" "$work/build"
+          cp "$work/build/"{CMakeCache.txt,native.sha256,source-commit.txt,ndk-source.properties,*.elf.txt} "$evidence/"
+          python3 scripts/repack_native_aar.py "$work/original.aar" "$work/build" "$work/candidate.aar" > "$evidence/candidate.json"
+          cat "$evidence/candidate.json"
+          python3 - "$evidence/candidate.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text())
+          assert report["native_sha256"]["libsherpa-onnx-jni.so"] != "bb7943f0b4655254e11176837c41e8a4127e06fbde60ddf4fce0e82839f1a206", "JNI identical to old AAR; review configuration"
+          PY
+          cp "$work/build/build.log" "$evidence/native-build.log"
+          rm -rf -- "$work/sherpa" "$work/build" "$work/ort.zip" "$work/original.aar"
+          df -h "$RUNNER_TEMP"
       - name: Preparar y validar corpus congelado antes de compilar
         shell: bash
         run: |
@@ -79,7 +113,37 @@ jobs:
           cp "$work/reconstructed/fleurs.mp4" "$work/Conversor_QA_FLEURS.mp4"
           echo "CORPUS_FROZEN_VERIFIED"
       - name: Preparar APK con dependencias fijadas
-        run: bash qa/remote/prepare-smoke.sh pipeline
+        run: bash qa/remote/prepare-no-tts-smoke.sh pipeline
+      - name: Acreditar bibliotecas nuevas en APK y pruebas JUnit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from audit_apk_native import audit
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'no-tts-evidence'
+          candidate = json.loads((evidence / 'candidate.json').read_text())
+          report = audit(Path('app/build/outputs/apk/debug/app-debug.apk'), Path('app/libs/sherpa-onnx-1.13.6.aar'),
+                         Path('app/src/main/assets/licenses'), expected_aar=candidate['candidate_aar_sha256'])
+          assert report['all_native_exact_aar'], 'APK native bytes differ from experimental AAR'
+          assert {k:v['sha256'] for k,v in report['libraries'].items()} == candidate['native_sha256']
+          reports = list(Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml'))
+          assert len(reports) >= 12
+          counts = dict(tests=0, failures=0, errors=0, skipped=0)
+          for p in reports:
+              suite = ET.parse(p).getroot()
+              for k in counts:
+                  counts[k] += int(suite.get(k, '0'))
+          assert counts['tests'] >= 57 and not any(counts[k] for k in ('failures', 'errors', 'skipped'))
+          report['junit'] = counts
+          (evidence / 'apk-inventory.json').write_text(json.dumps(report, indent=2)+'\n')
+          print(json.dumps(report, indent=2))
+          PY
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk
       - name: Liberar temporales de compilacion y preservar APK
         shell: bash
         run: |
@@ -183,13 +247,23 @@ jobs:
           test -n "$serial"
           python3 qa/local/fleurs_gate.py "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/fleurs/refs/referencia_es.txt" "$RUNNER_TEMP/qa01-evidence" --serial "$serial" --apk "$apk"
           python3 qa/local/m1_regression_gate.py "$RUNNER_TEMP/qa01-evidence" | tee "$RUNNER_TEMP/qa01-evidence/m1-regression.json"
-          echo "M1_CANDIDATE_NUMERIC_NO_REGRESSION_PENDING_HUMAN_REVIEW" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          score = json.loads((root/'qa01-evidence/qa01-score.json').read_text())
+          inventory = json.loads((root/'no-tts-evidence/apk-inventory.json').read_text())
+          assert score['apk_sha256'] == inventory['apk_sha256']
+          print('EXPERIMENTAL_NATIVE_REGRESSION_ONLY; no license or publication approval')
+          PY
+          echo "EXPERIMENTAL_NATIVE_REGRESSION_ONLY" >> "$GITHUB_STEP_SUMMARY"
       - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: m1-regression-evidence
+          name: no-tts-regression-evidence
           path: |
+            ${{ runner.temp }}/no-tts-evidence/
             ${{ runner.temp }}/qa01-corpus-evidence/reconstruction.json
             ${{ runner.temp }}/qa01-evidence/qa01-score.json
             ${{ runner.temp }}/qa01-evidence/m1-regression.json
