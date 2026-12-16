@@ -53,3 +53,7 @@ python -m unittest discover -s qa/local -p 'test_output_gate.py' -v
 ```
 
 [Registro de nueve pruebas host realmente ejecutadas](../evidence/QA06_09_OUTPUT_GATE_20261211.json). Pendiente conectar a gate Android agrupado y probar contra salidas reales; matriz formal sin cambios. No hay nueva ejecución ASR/Android.
+
+
+## QA16 — captura y evaluación física
+Ver [QA16_PHYSICAL_MEASUREMENTS.md](../QA16_PHYSICAL_MEASUREMENTS.md). Instrumental local, solo lectura y sin aprobación automática. No ejecutar contra emulador.
