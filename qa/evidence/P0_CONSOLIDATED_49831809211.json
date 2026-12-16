@@ -1,0 +1,76 @@
+{
+  "run": 49831809211,
+  "job": 153541542285,
+  "commit": "c94f866a9328a97f64ab8b95ad95c25b88174e88",
+  "conclusion": "success",
+  "steps_passed": 18,
+  "artifact": {
+    "id": 17016099664,
+    "bytes": 91440,
+    "sha256": "7992bbe3fb60ac33b00c802367c4bf1fcdd2bc198bbe4e7f6fa15e731521811e",
+    "zip_sha_verified": true,
+    "crc_ok": true
+  },
+  "apk_sha256": "5449d6c925cdfeddb3e4c2d3a685d0d438e296f2a9692f92e96e83e06d69c54f",
+  "aar_sha256": "93b8f93cabd82d89c59eae7cfe43f72949d37f41b0e3a171f0e4138a235017f0",
+  "native_sha256": {
+    "libonnxruntime.so": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+    "libsherpa-onnx-c-api.so": "f7923f14aa85ccf511ccd809f31555b72e602189d61f8666cf32d5e0e6912632",
+    "libsherpa-onnx-cxx-api.so": "0e0d9cc5909f61fc4461987e0d04020e8c02949a5c284e09d5831ccbb5eb0f37",
+    "libsherpa-onnx-jni.so": "1460df00896e23faba0289f7e2abf5eef591bea29ee8e35f14605104eb0c7b46"
+  },
+  "junit": {
+    "tests": 57,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "regression": {
+    "prior_run": 49807690149,
+    "identical_native_hashes": true,
+    "queue_txt_matches_prior_fleurs": true,
+    "legacy_fleurs_repeated": false
+  },
+  "recovery": {
+    "job_id": "9e0cdb41-d606-42c2-9530-5c43874dec7d",
+    "journal_id": "0366f804-0ee9-4319-99db-d7b0a14cab8e",
+    "source_sha256": "5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3",
+    "paused_blocks": 1,
+    "completed_blocks": 9,
+    "completed_frames": 3449856,
+    "force_stop_observed": true,
+    "abandoned_stage_removed": true,
+    "txt_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+    "m4a_sha256": "0b4febf2117aa7348889bb508c582b225250863e6832aca3f894ca896e784cc2",
+    "export_txt_verified": true,
+    "export_m4a_verified": true
+  },
+  "dependencies": {
+    "roots": 11,
+    "notice_files_verified": 23,
+    "link_commands_verified": 4,
+    "notice_archive_sha256": "82aa63386f6eb76566e01150dff25970de1ecc3755d9cb1ad12ee7bab076f4df",
+    "tts_configured_off": true,
+    "link_command_archives": [
+      "libkaldi-decoder-core.a",
+      "libkaldi-native-fbank-core.a",
+      "libkissfft-float.a",
+      "libsherpa-onnx-core.a",
+      "libsherpa-onnx-fst.a",
+      "libsherpa-onnx-fstfar.a",
+      "libsherpa-onnx-kaldifst-core.a",
+      "libssentencepiece_core.a"
+    ],
+    "header_level_audit_pending": true
+  },
+  "artifact_member_sha256": {
+    "no-tts-evidence/candidate.json": "f6ab70cc53644f4abfe46e4f81b2472abeffa120900c99ffd8cd5efd31c365af",
+    "no-tts-evidence/apk-inventory.json": "e150f313c87d6cc075ca629e852e9a10403a8446210b30dbcc7451eb9c65ee9d",
+    "no-tts-evidence/dependencies/inventory.json": "79e3b2babaffad413debfc9338a3327a4784616a8eeb9d33d339ec0a4889a90d",
+    "queue-recovery-evidence/recovery-report.json": "aa5229b63f3f2e20849ce0e20552aa29f74e3df7150c4818671d633d54602077"
+  },
+  "site_guard_pass": true,
+  "licenses_approved": false,
+  "publication_authorized": false,
+  "limits": "Actual API35 translated emulator, one public frozen fixture. No physical, ENOSPC, Drive, QA formal, or legal approval. Metadata reports verified; raw snapshots and APK not in artifact."
+}
