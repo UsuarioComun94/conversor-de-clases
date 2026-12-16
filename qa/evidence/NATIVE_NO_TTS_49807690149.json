@@ -1,0 +1,67 @@
+{
+  "run": 49807690149,
+  "job": 153456107647,
+  "commit": "45dd6bba3a67513aa712f90cc6ab9da622c8ef4f",
+  "conclusion": "failure",
+  "artifact": {
+    "id": 17006518841,
+    "bytes": 29194,
+    "sha256": "10aa38b28e782aeeab0701bf8ceef73508729d446400f9d25d858422f5c5a0a8",
+    "downloaded": true,
+    "zip_sha_verified": true
+  },
+  "native": {
+    "source": "1cb484af5e69d3c7803c1eb0b3b5ab8041e0e911",
+    "tts": false,
+    "aar_sha256": "0b3d0a6a4bcad43d88c2b177f2a3c24127df11864772a105b7a2dedd07faed31",
+    "apk_sha256": "624be992701133a688d4c222f73e05511418c43dc2d78a1b110ce9ad6fae982e",
+    "native_sha256": {
+      "libonnxruntime.so": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+      "libsherpa-onnx-c-api.so": "f7923f14aa85ccf511ccd809f31555b72e602189d61f8666cf32d5e0e6912632",
+      "libsherpa-onnx-cxx-api.so": "0e0d9cc5909f61fc4461987e0d04020e8c02949a5c284e09d5831ccbb5eb0f37",
+      "libsherpa-onnx-jni.so": "1460df00896e23faba0289f7e2abf5eef591bea29ee8e35f14605104eb0c7b46"
+    },
+    "all_native_exact_aar": true,
+    "junit": 57
+  },
+  "regression": {
+    "no_regression": true,
+    "wer_pct": 2.895323,
+    "cer_pct": 1.257622,
+    "errors": 13,
+    "omissions": 2,
+    "blocks": 9,
+    "txt_sha256": "42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105",
+    "formal_QA": "PENDING_HUMAN_REVIEW"
+  },
+  "recovery": {
+    "job_id": "cdaee032-13cb-4551-8439-054b68be6d63",
+    "paused_and_completed_capture_present": true,
+    "verify_reached_before_export": true,
+    "independent_raw_snapshot_review": false,
+    "export_verified": false,
+    "failed_selector": "Save/Guardar exact match",
+    "actual_button": "SAVE",
+    "resource_id": "android:id/button1",
+    "package": "com.google.android.documentsui",
+    "bounds": "[218,568][306,616]",
+    "corrected_coordinates": [
+      262,
+      592
+    ]
+  },
+  "artifact_member_sha256": {
+    "queue-recovery-evidence/last-ui.xml": "2bd50ba8d3cd3823833dbec21273d4750a5c19ce0e273154e6fe72a928553f12",
+    "qa01-evidence/m1-regression.json": "6904b70a13457501b85e76729048dc1790e15aecbdb009fcda7ef3b89607976e",
+    "no-tts-evidence/candidate.json": "43ea3915779306d359afe834def7375dcf9cd8191bed1aa880a80cf70781a1e6",
+    "no-tts-evidence/apk-inventory.json": "460676b092b3e2648198921a0c6a49a85da7f6085ca8d09018c16eaa7b40eb3b"
+  },
+  "fix": {
+    "head": "cf234b112a0a5d6fb2e5acad530ff94244aa6fd1",
+    "host_tests": 8,
+    "actual_xml_selector_verified": true,
+    "adb_retest": false
+  },
+  "licenses_approved": false,
+  "publication_authorized": false
+}
