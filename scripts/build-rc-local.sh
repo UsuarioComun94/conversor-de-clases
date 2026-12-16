@@ -2,6 +2,10 @@
 # Explicit local action. Never run with a production keystore in CI.
 set -euo pipefail
 umask 077
+# P0 release freeze: the old AAR is not approved for distribution.
+# Keep this explicit until a separately reviewed native candidate and its hash replace the old dependency.
+echo 'BLOCKED_NATIVE_LICENSE_REVIEW: firma RC suspendida; usar solo builds debug de laboratorio hasta revisar la variante nativa.' >&2
+exit 2
 [[ $# == 5 ]] || { echo 'Uso: bash scripts/build-rc-local.sh KEYSTORE ALIAS CERT_SHA256 VERSION_CODE VERSION_NAME' >&2; exit 2; }
 [[ -z "${CI:-}" && -z "${GITHUB_ACTIONS:-}" && -t 0 ]] || { echo 'Requiere terminal privada interactiva, no CI' >&2; exit 2; }
 cd "$(git rev-parse --show-toplevel)"
