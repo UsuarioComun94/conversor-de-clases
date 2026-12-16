@@ -12,3 +12,7 @@ Compilación aislada de Kotlin 2.3.0, objetivo JVM17, Android SDK 36, clases del
 
 ## Prueba nativa pendiente
 Usar una instalación de QA separada con una muestra sintética AAC, sin llenar ni modificar el almacenamiento de uso normal. En un entorno de prueba controlado y con una salida previa verificada, forzar por separado rechazo inicial, agotamiento durante el muxado y cancelación antes de publicar; comprobar huella del archivo previo y ausencia de opción para presentarlo como nuevo. Repetir en ambos modos, probar salida válida sin presión y comprobar espacio, `onTimeout` y reinicio con instrumentación.
+
+
+## Candidato de recuperación de espacio
+Ver [QA15_19_ABANDONED_STAGES.md](QA15_19_ABANDONED_STAGES.md). Limpieza bajo lease de temporales abandonados del trabajo actual, con conservación de resultados confirmados. Host aprobado; Android pendiente.
