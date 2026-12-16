@@ -245,6 +245,25 @@ jobs:
           export PATH="$sdk/platform-tools:$PATH"
           serial=$("$adb" get-serialno | tr -d '\r')
           test -n "$serial"
+          # Retain the previous regression only for byte-identical native members and frozen product inputs.
+          if python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          report = json.loads((root/'no-tts-evidence/apk-inventory.json').read_text())
+          approved = {
+              "libonnxruntime.so": "dc5e4c172b1be9e530c6a62ad8f1be3e0a911cabdee6195abf28dab72477e194",
+              "libsherpa-onnx-c-api.so": "f7923f14aa85ccf511ccd809f31555b72e602189d61f8666cf32d5e0e6912632",
+              "libsherpa-onnx-cxx-api.so": "0e0d9cc5909f61fc4461987e0d04020e8c02949a5c284e09d5831ccbb5eb0f37",
+              "libsherpa-onnx-jni.so": "1460df00896e23faba0289f7e2abf5eef591bea29ee8e35f14605104eb0c7b46"
+          }
+          sys.exit(0 if {k:v['sha256'] for k,v in report['libraries'].items()} == approved else 1)
+          PY
+          then
+            echo "PRIOR_NATIVE_REGRESSION_REUSED: run 49807690149, identical native hashes; APK rebuilt, not byte-identical" | tee "$RUNNER_TEMP/no-tts-evidence/regression-reuse.txt"
+            git diff --exit-code 45dd6bba3a67513aa712f90cc6ab9da622c8ef4f HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+          else
+            echo "Native hashes differ: executing frozen direct FLEURS again"
           python3 qa/local/fleurs_gate.py "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/fleurs/refs/referencia_es.txt" "$RUNNER_TEMP/qa01-evidence" --serial "$serial" --apk "$apk"
           python3 qa/local/m1_regression_gate.py "$RUNNER_TEMP/qa01-evidence" | tee "$RUNNER_TEMP/qa01-evidence/m1-regression.json"
           python3 - <<'PY'
@@ -257,6 +276,8 @@ jobs:
           print('EXPERIMENTAL_NATIVE_REGRESSION_ONLY; no license or publication approval')
           PY
           echo "EXPERIMENTAL_NATIVE_REGRESSION_ONLY" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          "$adb" shell pm grant com.conversor.clases.parakeet.qa android.permission.POST_NOTIFICATIONS
           python3 qa/local/queue_recovery_ui.py --serial "$serial" --apk "$apk" --disposable-emulator "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/queue-recovery-evidence"
           echo "DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY" >> "$GITHUB_STEP_SUMMARY"
       - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
@@ -267,6 +288,8 @@ jobs:
           path: |
             ${{ runner.temp }}/no-tts-evidence/
             ${{ runner.temp }}/no-tts-work/build/build.log
+            ${{ runner.temp }}/queue-recovery-evidence/recovery-before-export.json
+            ${{ runner.temp }}/queue-recovery-evidence/export-*.json
             ${{ runner.temp }}/queue-recovery-evidence/recovery-report.json
             ${{ runner.temp }}/queue-recovery-evidence/last-ui.xml
             ${{ runner.temp }}/queue-recovery-evidence/paused/capture.json

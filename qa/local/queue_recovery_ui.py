@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from queue_recovery_gate import PKG, capture, file_sha, journal, queue, require, verify, verify_exports
+from saf_save_gate import save_coordinates
 
 NAME = 'Conversor_QA_FLEURS.mp4'
 SOURCE_SHA = '5b058349f59087f3643ab79215858944003bd7866c7c733281f4aa4795f963a3'
@@ -153,6 +154,9 @@ def run(serial, apk, fixture, out):
     capture(serial, apk, out / 'completed', jid)
     result = verify(out / 'paused', out / 'completed', jid, SOURCE_SHA)
     require(result['paused_blocks'] >= before_blocks, 'Committed blocks lost')
+    result.update(status='DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY', apk_sha256=apk_sha,
+                  force_stop_observed=True, active_blocks_before_stop=before_blocks)
+    (out / 'recovery-before-export.json').write_text(json.dumps(result, indent=2) + '\n')
     exports = {}
     for kind in ('txt', 'm4a'):
         name = NAME.rsplit('.', 1)[0] + '-' + jid[:8] + '.' + kind
@@ -162,9 +166,8 @@ def run(serial, apk, fixture, out):
         tap(exact('Guardar ' + kind.upper()))
         # Navigate only to local Downloads, never a cloud provider.
         downloads()
-        xml = dump()
-        require(name in xml or name.rsplit('.', 1)[0] in xml, 'Unexpected SAF default filename')
-        tap(lambda t, d: t in {'Save', 'Guardar'})
+        xy = poll(lambda: save_coordinates(dump(), name), 25, 'No enabled Downloads save button for expected filename')
+        shell('input', 'tap', *xy)
         expected = file_sha(out / 'completed' / ('transcription.txt' if kind == 'txt' else 'audio.m4a'))
         def exported():
             if name not in shell('ls', '/sdcard/Download').splitlines():
@@ -175,6 +178,8 @@ def run(serial, apk, fixture, out):
         local = out / ('export.' + kind)
         adb('pull', target, local)
         exports[kind] = local
+        require(file_sha(local) == expected, 'Pulled export differs')
+        (out / ('export-' + kind + '.json')).write_text(json.dumps({'kind': kind, 'sha256': expected, 'verified': True}, indent=2) + '\n')
     result['exports'] = verify_exports(out / 'completed', exports['txt'], exports['m4a'])
     result.update(status='DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY', apk_sha256=apk_sha,
                   force_stop_observed=True, active_blocks_before_stop=before_blocks,
