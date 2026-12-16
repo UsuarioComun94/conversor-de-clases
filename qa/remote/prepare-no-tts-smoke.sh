@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mode="${1:-smoke}"
-[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${GITHUB_REF:-}" == refs/heads/feat/native-no-tts ]] || { echo 'Experimental build only in its hosted CI branch'; exit 2; }
+[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${GITHUB_REF:-}" == refs/heads/feat/p0-consolidated ]] || { echo 'Experimental build only in its hosted CI branch'; exit 2; }
 [[ "$mode" == pipeline ]] || exit 2
 [[ "$mode" == smoke || "$mode" == pipeline || "$mode" == compile ]] || exit 2
 # Freeze every tracked application/build input against the integrated product commit.
-git diff --exit-code b4bd25f2bd25bddb0be54388226ba6061ee2346f HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+git diff --exit-code 52a9a4f01d8c7b675b5e32a12157059c5b80964b HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 git diff --exit-code HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"

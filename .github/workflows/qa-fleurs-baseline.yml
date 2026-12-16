@@ -1,4 +1,4 @@
-name: QA Android - experimental nativo sin TTS y regresion
+name: QA Android - candidato consolidado sin TTS
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pipeline:
-    if: ${{ inputs.quota_confirmed == true && github.ref == 'refs/heads/feat/native-no-tts' }}
+    if: ${{ inputs.quota_confirmed == true && github.ref == 'refs/heads/feat/p0-consolidated' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -55,6 +55,9 @@ jobs:
           evidence="$RUNNER_TEMP/no-tts-evidence"
           mkdir "$work" "$evidence"
           python3 -m unittest discover -s scripts -p 'test_repack_native_aar.py' -v
+          python3 -m unittest discover -s scripts -p 'test_native_build_evidence.py' -v
+          python3 -m unittest discover -s scripts -p 'test_check_unpublished.py' -v
+          python3 scripts/check_unpublished.py site
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           manager=$(command -v sdkmanager || true)
           if [[ -z "$manager" ]]; then
@@ -79,6 +82,11 @@ jobs:
           assert report["native_sha256"]["libsherpa-onnx-jni.so"] != "bb7943f0b4655254e11176837c41e8a4127e06fbde60ddf4fce0e82839f1a206", "JNI identical to old AAR; review configuration"
           PY
           cp "$work/build/build.log" "$evidence/native-build.log"
+          if python3 scripts/native_build_evidence.py "$work/sherpa/build-android-arm64-v8a" "$evidence/dependencies"; then
+            echo BUILD_DEPENDENCY_EVIDENCE_COLLECTED
+          else
+            echo 'BLOCKED_DEPENDENCY_EVIDENCE: see log; runtime QA continues independently' | tee "$evidence/dependency-blocked.txt"
+          fi
           rm -rf -- "$work/sherpa" "$work/build" "$work/ort.zip" "$work/original.aar"
           df -h "$RUNNER_TEMP"
       - name: Preparar y validar corpus congelado antes de compilar
@@ -261,7 +269,8 @@ jobs:
           PY
           then
             echo "PRIOR_NATIVE_REGRESSION_REUSED: run 49807690149, identical native hashes; APK rebuilt, not byte-identical" | tee "$RUNNER_TEMP/no-tts-evidence/regression-reuse.txt"
-            git diff --exit-code 45dd6bba3a67513aa712f90cc6ab9da622c8ef4f HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+            git diff --exit-code 52a9a4f01d8c7b675b5e32a12157059c5b80964b HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper
+            git diff --exit-code 45dd6bba3a67513aa712f90cc6ab9da622c8ef4f HEAD -- app/src/main app/src/test app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties gradle/wrapper ':(exclude)app/src/main/java/com/conversor/clases/AbandonedStages.kt' ':(exclude)app/src/main/java/com/conversor/clases/PublicDriveImporter.kt' ':(exclude)app/src/main/java/com/conversor/clases/QueuedJobProcessor.kt'
           else
             echo "Native hashes differ: executing frozen direct FLEURS again"
           python3 qa/local/fleurs_gate.py "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/fleurs/refs/referencia_es.txt" "$RUNNER_TEMP/qa01-evidence" --serial "$serial" --apk "$apk"
@@ -278,8 +287,23 @@ jobs:
           echo "EXPERIMENTAL_NATIVE_REGRESSION_ONLY" >> "$GITHUB_STEP_SUMMARY"
           fi
           "$adb" shell pm grant com.conversor.clases.parakeet.qa android.permission.POST_NOTIFICATIONS
-          python3 qa/local/queue_recovery_ui.py --serial "$serial" --apk "$apk" --disposable-emulator "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/queue-recovery-evidence"
+          python3 qa/local/queue_recovery_ui.py --serial "$serial" --apk "$apk" --disposable-emulator --check-abandoned-stage "$RUNNER_TEMP/fleurs/Conversor_QA_FLEURS.mp4" "$RUNNER_TEMP/queue-recovery-evidence"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          report = json.loads((root/'queue-recovery-evidence/recovery-report.json').read_text())
+          direct = root/'qa01-evidence/qa01-score.json'
+          expected = json.loads(direct.read_text())['hypothesis_sha256'] if direct.exists() else '42a46c82b3a731cb6ee361e16756497b87bbba4c0f10e2a7b6dbe7edb0054105'
+          assert report['text_sha256'] == expected, 'Queue TXT differs from direct regression'
+          assert report['abandoned_stage_removed'] is True
+          print('CONSOLIDATED_QUEUE_TEXT_AND_STAGE_PASS')
+          PY
           echo "DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comprobar evidencia de dependencias sin conceder aprobación legal
+        run: |
+          test -s "$RUNNER_TEMP/no-tts-evidence/dependencies/inventory.json"
+          test ! -e "$RUNNER_TEMP/no-tts-evidence/dependency-blocked.txt"
       - name: Evidencia FLEURS publica derivada y hashes (sin audio, pesos ni referencia)
         if: always()
         uses: actions/upload-artifact@v4

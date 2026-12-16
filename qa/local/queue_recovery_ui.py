@@ -38,7 +38,7 @@ def active_checkpoint(jobs, jid, read):
     return len(blocks)
 
 
-def run(serial, apk, fixture, out):
+def run(serial, apk, fixture, out, *, check_abandoned_stage=False):
     from media_gate import by_text, poll
     from uri_gate import persisted_read_records
     def adb(*args, timeout=60):
@@ -143,6 +143,10 @@ def run(serial, apk, fixture, out):
     open_queue()
     poll(lambda: jobs()[jid][3] == 'INTERRUPTED', 45, 'UI did not recover interrupted job')
     capture(serial, apk, out / 'paused', jid)
+    stage = 'files/class-queue/results/' + jid + '/.conversor-output-123456789.tmp'
+    if check_abandoned_stage:
+        shell('run-as', PKG, 'sh', '-c', f"'test ! -e {stage} && printf qa-orphan > {stage}'")
+        require(shell('run-as', PKG, 'cat', stage) == 'qa-orphan', 'Cannot create isolated QA stage')
     row = lambda t, d: NAME in t and 'Interrumpido' in t
     tap(row)
     tap(exact('Reanudar'))
@@ -153,6 +157,9 @@ def run(serial, apk, fixture, out):
     poll(completed, 1200, 'Job did not complete after resume', interval=2)
     capture(serial, apk, out / 'completed', jid)
     result = verify(out / 'paused', out / 'completed', jid, SOURCE_SHA)
+    if check_abandoned_stage:
+        shell('run-as', PKG, 'sh', '-c', f"'test ! -e {stage}'")
+        result['abandoned_stage_removed'] = True
     require(result['paused_blocks'] >= before_blocks, 'Committed blocks lost')
     result.update(status='DIRECTED_ANDROID_QUEUE_RECOVERY_ONLY', apk_sha256=apk_sha,
                   force_stop_observed=True, active_blocks_before_stop=before_blocks)
@@ -193,10 +200,11 @@ def main():
     p.add_argument('--serial', required=True)
     p.add_argument('--apk', required=True, type=Path)
     p.add_argument('--disposable-emulator', required=True, action='store_true')
+    p.add_argument('--check-abandoned-stage', action='store_true')
     p.add_argument('fixture', type=Path)
     p.add_argument('evidence', type=Path)
     a = p.parse_args()
-    print(json.dumps(run(a.serial, a.apk, a.fixture, a.evidence), indent=2))
+    print(json.dumps(run(a.serial, a.apk, a.fixture, a.evidence, check_abandoned_stage=a.check_abandoned_stage), indent=2))
 
 
 if __name__ == '__main__':
